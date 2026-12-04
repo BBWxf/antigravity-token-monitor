@@ -1,0 +1,38 @@
+{
+  "name": "antigravity-token-monitor",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "license": "MIT",
+  "author": "BBWxf",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/BBWxf/antigravity-token-monitor.git"
+  },
+  "description": "Local read-only Antigravity App & CLI token usage and USD billing MCP App plugin.",
+  "scripts": {
+    "build:ui": "vite build",
+    "build:server": "node scripts/build-server.mjs",
+    "build": "vite build && node scripts/build-server.mjs",
+    "verify": "node --no-warnings scripts/verify-server.mjs",
+    "deploy": "node scripts/install-plugin.mjs",
+    "pack:release": "node scripts/pack-release.mjs"
+  },
+  "dependencies": {
+    "@modelcontextprotocol/ext-apps": "^2.0.4",
+    "@modelcontextprotocol/sdk": "^1.32.2",
+    "react": "^19.0.0",
+    "react-dom": "^19.0.0",
+    "zod": "^4.2.0"
+  },
+  "devDependencies": {
+    "@types/node": "^22.10.0",
+    "@types/react": "^19.0.0",
+    "@types/react-dom": "^19.0.0",
+    "@vitejs/plugin-react": "^4.3.4",
+    "esbuild": "^0.25.0",
+    "typescript": "^5.7.2",
+    "vite": "^6.0.0",
+    "vite-plugin-singlefile": "^2.0.3"
+  }
+}

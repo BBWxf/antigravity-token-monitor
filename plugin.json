@@ -1,0 +1,15 @@
+{
+  "name": "token-monitor",
+  "displayName": "Token Monitor",
+  "version": "1.0.0",
+  "description": "Local read-only Antigravity App & CLI token monitor with input, output, cache breakdown, date filtering, and USD API billing.",
+  "author": "BBWxf",
+  "homepage": "https://github.com/BBWxf/antigravity-token-monitor",
+  "repository": "https://github.com/BBWxf/antigravity-token-monitor",
+  "logo": "assets/logo.svg",
+  "suggestedPrompts": [
+    "查看今日和近 7 天的 Token 消耗与官方 API 等额费用",
+    "统计 Antigravity App 和 CLI 的缓存命中率与各模型费用占比",
+    "打开 Token Monitor 计费面板"
+  ]
+}

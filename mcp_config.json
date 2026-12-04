@@ -1,0 +1,13 @@
+{
+  "mcpServers": {
+    "agy-token-monitor": {
+      "command": "node",
+      "args": [
+        "--no-warnings",
+        "${PLUGIN_ROOT}/dist/server.cjs",
+        "--data-dir",
+        "${PLUGIN_DATA}"
+      ]
+    }
+  }
+}

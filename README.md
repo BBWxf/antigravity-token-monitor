@@ -1,0 +1,84 @@
+# Antigravity Token Monitor
+
+一个专为 **Google Antigravity (App & CLI)** 打造的原生 **MCP App** 插件，纯本地只读统计 Token 消耗与官方 API 等额费用（USD），**零封号风险**。
+
+## 功能特性
+
+- **零封号风险**：只读扫描本地 `~/.gemini/antigravity` 与 `~/.gemini/antigravity-cli` 日志及本地摘要数据库，不发起任何外部请求、不读取账号鉴权、不拦截网络。
+- **App + CLI 双端汇总**：统一统计桌面端 App 与命令行 CLI 的会话用量，支持在面板顶部一键切换 `全部` / `App` / `CLI`。
+- **细化 Token 指标**：
+  - **总 Token 消耗**
+  - **输入 (`input_tokens`)**
+  - **输出 (`output_tokens`)**：已包含内部 Thinking（思考）Token
+  - **缓存读取 (`cache_read_tokens`)**：附带缓存命中率与缓存节省金额
+  - **缓存写入 (`cache_write_tokens`)**：支持 **精确模式**（默认）与 **估算模式 (Claude)** 切换
+- **按日期区间筛选**：支持 `今日`、`近 7 天`、`近 30 天`、`本月`、`全部` 及任意自定义起止日期，并附带每日 Token 分布与每日费用趋势图。
+- **官方 API 等额计费面板 (USD)**：内置主流 Google Gemini 与 Anthropic Claude 官方单价，支持在界面中直接修改、恢复默认或新增自定义模型单价（持久化保存在插件数据目录）。
+- **会话明细与导出**：支持按会话标题/模型搜索、按时间/费用/Token 排序及导出 CSV。
+- **原生外观集成**：直接集成到 Antigravity 左侧导航栏与右侧辅助栏，自动适配浅色 / 深色主题，面板内所有交互均不消耗任何大模型 Token。
+
+---
+
+## 快速安装
+
+> **前置要求**：本机已安装 [Node.js](https://nodejs.org/)（推荐 v22+；Node 18/20 也可运行，自动降级从对话日志提取会话标题）。
+
+### 方式一：一键命令安装（推荐，支持 `git pull` 更新）
+
+仓库根目录本身即为可直接加载的 Antigravity 插件结构（已包含编译好的 `dist/server.cjs` 与 `dist/app.html`，无需 `npm install`）。
+
+- **Windows PowerShell**：
+
+```powershell
+git clone https://github.com/BBWxf/antigravity-token-monitor.git "$env:USERPROFILE\.gemini\config\plugins\token-monitor"
+```
+
+- **macOS / Linux**：
+
+```bash
+git clone https://github.com/BBWxf/antigravity-token-monitor.git ~/.gemini/config/plugins/token-monitor
+```
+
+后续如需更新，进入该目录执行 `git pull` 并重启或刷新 MCP Servers 即可。
+
+### 方式二：无 Git 安装（下载 Release 压缩包）
+
+1. 前往 [Releases](https://github.com/BBWxf/antigravity-token-monitor/releases) 下载 `token-monitor-v1.0.0.zip` 并解压。
+2. **Windows 用户**：直接双击解压目录中的 `install.bat` 即可自动完成安装。
+3. **macOS / Linux 用户**：将解压后的 `token-monitor` 文件夹复制到 `~/.gemini/config/plugins/token-monitor`。
+
+---
+
+## 如何在 Antigravity App 中打开
+
+安装完成后（如未立刻显示，可在设置中的 **MCP Servers** 刷新或重启一次 Antigravity App）：
+
+1. **左侧导航栏（全屏视图）**：点击左侧栏中的 **Token Monitor** 入口。
+2. **右侧辅助栏（边聊边看）**：点击聊天面板右上角 `+` 菜单，选择 **Token Monitor**。
+3. **对话内唤起**：在任意对话中直接输入“打开 Token Monitor”或“查看今天消耗了多少 Token”。
+
+---
+
+## 计费与口径说明
+
+1. **关于 Thinking（思考）Token**：Antigravity 本地日志中的 `output_tokens` 已包含思考 Token；Google Gemini 与 Anthropic Claude 官方 API 均将思考 Token 按与普通输出相同的单价计费，因此统计与计费均完全一致。
+2. **关于缓存写入 (`cache_write_tokens`)**：
+   - Antigravity 本地日志当前未单独记录该字段。
+   - **精确模式（默认）**：如实显示 `N/A`，不造数。
+   - **估算模式 (Claude)**：按同一会话相邻调用 `cache_read_tokens` 的正向增量推算缓存写入量（支持选择 `5m 1.25×` 或 `1h 2×`），并自动从普通输入 Token 中扣除对应数值以避免重复计费。Google Gemini 的隐式缓存无写入溢价，按标准输入单价计算。
+
+---
+
+## 本地开发与构建
+
+```bash
+npm install
+npm run build         # 构建单文件 UI (dist/app.html) 与服务端 (dist/server.cjs)
+npm run verify        # 使用内置测试数据运行端到端 MCP 协议校验
+npm run deploy        # 安装到本机 ~/.gemini/config/plugins/token-monitor
+npm run pack:release  # 生成 release/token-monitor-v1.0.0.zip 发布包
+```
+
+## License
+
+[MIT](./LICENSE) © 2026 BBWxf
