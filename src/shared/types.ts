@@ -139,3 +139,73 @@ export interface OpenMonitorPayload {
   dashboard: DashboardPayload;
   pricing: PricingConfigPayload;
 }
+
+export type PerfSortKey = "time" | "ttft" | "total" | "speed" | "output";
+export type SortDir = "asc" | "desc";
+
+export interface PerformanceQueryParams extends UsageQueryParams {
+  sortBy?: PerfSortKey;
+  sortDir?: SortDir;
+  limit?: number;
+}
+
+export interface LatencyStats {
+  avg: number | null;
+  p50: number | null;
+  p90: number | null;
+  min: number | null;
+  max: number | null;
+}
+
+export interface RequestPerfItem {
+  key: string;
+  conversationId: string;
+  conversationTitle: string;
+  source: SourceKind;
+  stepIndex: number;
+  startedAt: string;
+  model: string;
+  inputTokens: number;
+  cacheReadTokens: number;
+  outputTokens: number;
+  ttftMs: number;
+  totalMs: number;
+  generationMs: number;
+  tokensPerSec: number | null;
+}
+
+export interface ModelPerfSummary {
+  model: string;
+  requests: number;
+  outputTokens: number;
+  ttftMs: LatencyStats;
+  totalMs: LatencyStats;
+  tokensPerSec: LatencyStats;
+}
+
+export interface PerformancePayload {
+  generatedAt: string;
+  timeZone: string;
+  timingAvailable: boolean;
+  unavailableReason: string | null;
+  filters: {
+    startDate: string | null;
+    endDate: string | null;
+    source: SourceFilter;
+    modelFilter: string | null;
+    sortBy: PerfSortKey;
+    sortDir: SortDir;
+    limit: number;
+  };
+  summary: {
+    timedRequests: number;
+    untimedRequests: number;
+    outputTokens: number;
+    ttftMs: LatencyStats;
+    totalMs: LatencyStats;
+    tokensPerSec: LatencyStats;
+  };
+  byModel: ModelPerfSummary[];
+  requests: RequestPerfItem[];
+  totalMatched: number;
+}

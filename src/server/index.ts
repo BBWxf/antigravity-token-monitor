@@ -17,6 +17,7 @@ import {
   getDefaultGeminiDir,
   getPricingConfig,
 } from "./scanner.js";
+import { aggregatePerformance } from "./performance.js";
 import type { ModelPrice, OpenMonitorPayload } from "../shared/types.js";
 
 const APP_RESOURCE_URI = "ui://token-monitor/dashboard.html";
@@ -137,13 +138,19 @@ const ResetOverridesSchema = z.object({
   modelKey: z.string().optional(),
 });
 
+const PerformanceQuerySchema = UsageQuerySchema.extend({
+  sortBy: z.enum(["time", "ttft", "total", "speed", "output"]).optional(),
+  sortDir: z.enum(["asc", "desc"]).optional(),
+  limit: z.number().int().min(1).max(1000).optional(),
+});
+
 async function main() {
   const { dataDir, geminiDir } = parseCliArgs(process.argv.slice(2));
 
   const server = new McpServer(
     {
       name: "agy-token-monitor",
-      version: "1.0.0",
+      version: "1.1.0",
     },
     {
       capabilities: {
@@ -325,6 +332,28 @@ async function main() {
       return {
         content: [{ type: "text", text: "reset" }],
         structuredContent: pricing as unknown as Record<string, unknown>,
+      };
+    },
+  );
+
+  server.registerTool(
+    "query_request_performance",
+    {
+      title: "Query Request Performance",
+      description:
+        "App-only query for per-request latency (TTFT, total) and output speed (tok/s).",
+      inputSchema: PerformanceQuerySchema,
+      _meta: {
+        ui: {
+          visibility: ["app"],
+        },
+      },
+    },
+    async (args) => {
+      const payload = aggregatePerformance(geminiDir, args ?? {});
+      return {
+        content: [{ type: "text", text: "ok" }],
+        structuredContent: payload as unknown as Record<string, unknown>,
       };
     },
   );

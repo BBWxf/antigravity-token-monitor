@@ -3258,8 +3258,8 @@ var require_utils = __commonJS({
       }
       return ind;
     }
-    function removeDotSegments(path4) {
-      let input2 = path4;
+    function removeDotSegments(path5) {
+      let input2 = path5;
       const output2 = [];
       let nextSlash = -1;
       let len = 0;
@@ -3333,11 +3333,11 @@ var require_utils = __commonJS({
       }
       return output2.join("");
     }
-    function removeDotSegmentsRelative(path4) {
-      if (path4 === "" || path4[0] === "/") {
-        return removeDotSegments(path4);
+    function removeDotSegmentsRelative(path5) {
+      if (path5 === "" || path5[0] === "/") {
+        return removeDotSegments(path5);
       }
-      const segments = path4.split("/");
+      const segments = path5.split("/");
       const last = segments.length - 1;
       const output2 = [];
       let trailingDirectory = false;
@@ -3700,8 +3700,8 @@ var require_schemes = __commonJS({
       }
       if (wsComponent.resourceName) {
         const queryIndex = wsComponent.resourceName.indexOf("?");
-        const path4 = queryIndex === -1 ? wsComponent.resourceName : wsComponent.resourceName.slice(0, queryIndex);
-        wsComponent.path = path4 && path4 !== "/" ? path4 : void 0;
+        const path5 = queryIndex === -1 ? wsComponent.resourceName : wsComponent.resourceName.slice(0, queryIndex);
+        wsComponent.path = path5 && path5 !== "/" ? path5 : void 0;
         wsComponent.query = queryIndex === -1 ? void 0 : wsComponent.resourceName.slice(queryIndex + 1);
         wsComponent.resourceName = void 0;
       }
@@ -7238,12 +7238,12 @@ var require_dist = __commonJS({
         throw new Error(`Unknown format "${name}"`);
       return f;
     };
-    function addFormats(ajv, list, fs4, exportName) {
+    function addFormats(ajv, list, fs5, exportName) {
       var _a3;
       var _b;
       (_a3 = (_b = ajv.opts.code).formats) !== null && _a3 !== void 0 ? _a3 : _b.formats = (0, codegen_1._)`require("ajv-formats/dist/formats").${exportName}`;
       for (const f of list)
-        ajv.addFormat(f, fs4[f]);
+        ajv.addFormat(f, fs5[f]);
     }
     module2.exports = exports2 = formatsPlugin;
     Object.defineProperty(exports2, "__esModule", { value: true });
@@ -7252,9 +7252,9 @@ var require_dist = __commonJS({
 });
 
 // src/server/index.ts
-var import_node_fs3 = __toESM(require("node:fs"), 1);
+var import_node_fs4 = __toESM(require("node:fs"), 1);
 var import_node_os2 = __toESM(require("node:os"), 1);
-var import_node_path3 = __toESM(require("node:path"), 1);
+var import_node_path4 = __toESM(require("node:path"), 1);
 
 // node_modules/zod/v3/helpers/util.js
 var util;
@@ -7630,8 +7630,8 @@ function getErrorMap() {
 
 // node_modules/zod/v3/helpers/parseUtil.js
 var makeIssue = (params) => {
-  const { data, path: path4, errorMaps, issueData } = params;
-  const fullPath = [...path4, ...issueData.path || []];
+  const { data, path: path5, errorMaps, issueData } = params;
+  const fullPath = [...path5, ...issueData.path || []];
   const fullIssue = {
     ...issueData,
     path: fullPath
@@ -7746,11 +7746,11 @@ var errorUtil;
 
 // node_modules/zod/v3/types.js
 var ParseInputLazyPath = class {
-  constructor(parent, value, path4, key) {
+  constructor(parent, value, path5, key) {
     this._cachedPath = [];
     this.parent = parent;
     this.data = value;
-    this._path = path4;
+    this._path = path5;
     this._key = key;
   }
   get path() {
@@ -11706,10 +11706,10 @@ function mergeDefs(...defs) {
 function cloneDef(schema) {
   return mergeDefs(schema._zod.def);
 }
-function getElementAtPath(obj, path4) {
-  if (!path4)
+function getElementAtPath(obj, path5) {
+  if (!path5)
     return obj;
-  return path4.reduce((acc, key) => acc?.[key], obj);
+  return path5.reduce((acc, key) => acc?.[key], obj);
 }
 function promiseAllObject(promisesObj) {
   const keys = Object.keys(promisesObj);
@@ -12049,11 +12049,11 @@ function explicitlyAborted(x, startIndex = 0) {
   }
   return false;
 }
-function prefixIssues(path4, issues) {
+function prefixIssues(path5, issues) {
   return issues.map((iss) => {
     var _a3;
     (_a3 = iss).path ?? (_a3.path = []);
-    iss.path.unshift(path4);
+    iss.path.unshift(path5);
     return iss;
   });
 }
@@ -12515,16 +12515,16 @@ function flattenError(error62, mapper = (issue2) => issue2.message) {
 }
 function formatError(error62, mapper = (issue2) => issue2.message) {
   const fieldErrors = { _errors: [] };
-  const processError = (error63, path4 = []) => {
+  const processError = (error63, path5 = []) => {
     for (const issue2 of error63.issues) {
       if (issue2.code === "invalid_union" && issue2.errors.length) {
-        issue2.errors.map((issues) => processError({ issues }, [...path4, ...issue2.path]));
+        issue2.errors.map((issues) => processError({ issues }, [...path5, ...issue2.path]));
       } else if (issue2.code === "invalid_key") {
-        processError({ issues: issue2.issues }, [...path4, ...issue2.path]);
+        processError({ issues: issue2.issues }, [...path5, ...issue2.path]);
       } else if (issue2.code === "invalid_element") {
-        processError({ issues: issue2.issues }, [...path4, ...issue2.path]);
+        processError({ issues: issue2.issues }, [...path5, ...issue2.path]);
       } else {
-        const fullpath = [...path4, ...issue2.path];
+        const fullpath = [...path5, ...issue2.path];
         if (fullpath.length === 0) {
           fieldErrors._errors.push(mapper(issue2));
         } else {
@@ -12563,17 +12563,17 @@ function formatError(error62, mapper = (issue2) => issue2.message) {
 }
 function treeifyError(error62, mapper = (issue2) => issue2.message) {
   const result = { errors: [] };
-  const processError = (error63, path4 = []) => {
+  const processError = (error63, path5 = []) => {
     var _a3;
     for (const issue2 of error63.issues) {
       if (issue2.code === "invalid_union" && issue2.errors.length) {
-        issue2.errors.map((issues) => processError({ issues }, [...path4, ...issue2.path]));
+        issue2.errors.map((issues) => processError({ issues }, [...path5, ...issue2.path]));
       } else if (issue2.code === "invalid_key") {
-        processError({ issues: issue2.issues }, [...path4, ...issue2.path]);
+        processError({ issues: issue2.issues }, [...path5, ...issue2.path]);
       } else if (issue2.code === "invalid_element") {
-        processError({ issues: issue2.issues }, [...path4, ...issue2.path]);
+        processError({ issues: issue2.issues }, [...path5, ...issue2.path]);
       } else {
-        const fullpath = [...path4, ...issue2.path];
+        const fullpath = [...path5, ...issue2.path];
         if (fullpath.length === 0) {
           result.errors.push(mapper(issue2));
           continue;
@@ -12612,8 +12612,8 @@ function treeifyError(error62, mapper = (issue2) => issue2.message) {
 }
 function toDotPath(_path) {
   const segs = [];
-  const path4 = _path.map((seg) => typeof seg === "object" ? seg.key : seg);
-  for (const seg of path4) {
+  const path5 = _path.map((seg) => typeof seg === "object" ? seg.key : seg);
+  for (const seg of path5) {
     if (typeof seg === "number")
       segs.push(`[${seg}]`);
     else if (typeof seg === "symbol")
@@ -28164,11 +28164,11 @@ function normalizeObjectSchema(schema) {
   }
   return void 0;
 }
-function getDotPath(path4) {
-  if (path4.length === 0) {
+function getDotPath(path5) {
+  if (path5.length === 0) {
     return "object root";
   }
-  return path4.reduce((acc, seg, index) => {
+  return path5.reduce((acc, seg, index) => {
     if (index === 0) {
       return String(seg);
     }
@@ -30395,13 +30395,13 @@ function resolveRef(ref, ctx) {
   if (!ref.startsWith("#")) {
     throw new Error("External $ref is not supported, only local refs (#/...) are allowed");
   }
-  const path4 = ref.slice(1).split("/").filter(Boolean);
-  if (path4.length === 0) {
+  const path5 = ref.slice(1).split("/").filter(Boolean);
+  if (path5.length === 0) {
     return ctx.rootSchema;
   }
   const defsKey = ctx.version === "draft-2020-12" ? "$defs" : "definitions";
-  if (path4[0] === defsKey) {
-    const key = path4[1] === void 0 ? void 0 : decodeJSONPointerSegment(path4[1]);
+  if (path5[0] === defsKey) {
+    const key = path5[1] === void 0 ? void 0 : decodeJSONPointerSegment(path5[1]);
     if (!key || !ctx.defs[key]) {
       throw new Error(`Reference not found: ${ref}`);
     }
@@ -37144,8 +37144,10 @@ function loadConversationTitles(dbPath) {
     db = new sqlite.DatabaseSync(dbPath, { readOnly: true });
     const rows = db.prepare("SELECT conversation_id, title FROM conversation_summaries").all();
     for (const row of rows) {
-      if (row.conversation_id && row.title && row.title.trim()) {
-        titles.set(row.conversation_id, row.title.trim());
+      const cid = typeof row.conversation_id === "string" ? row.conversation_id : "";
+      const title = typeof row.title === "string" ? row.title.trim() : "";
+      if (cid && title) {
+        titles.set(cid, title);
       }
     }
     titleCache.set(dbPath, { mtimeKey, titles });
@@ -37507,10 +37509,344 @@ function aggregateUsage(geminiDir, dataDir, params = {}) {
   };
 }
 
+// src/server/timing.ts
+var import_node_fs3 = __toESM(require("node:fs"), 1);
+var import_node_path3 = __toESM(require("node:path"), 1);
+var timingCache = /* @__PURE__ */ new Map();
+function safeStat2(fp) {
+  try {
+    return import_node_fs3.default.statSync(fp);
+  } catch {
+    return null;
+  }
+}
+function readVarint(buf, pos) {
+  let value = 0;
+  let shift = 0;
+  let i = pos;
+  while (i < buf.length) {
+    const byte = buf[i];
+    i += 1;
+    value += (byte & 127) * 2 ** shift;
+    if (byte < 128) {
+      return { value, next: i };
+    }
+    shift += 7;
+    if (shift > 63) return null;
+  }
+  return null;
+}
+function parseTopLevel(buf, wantedFields) {
+  const result = /* @__PURE__ */ new Map();
+  let pos = 0;
+  while (pos < buf.length) {
+    const tagRes = readVarint(buf, pos);
+    if (!tagRes) return null;
+    pos = tagRes.next;
+    const fieldNum = Math.floor(tagRes.value / 8);
+    const wireType = tagRes.value % 8;
+    if (fieldNum <= 0) return null;
+    if (wireType === 0) {
+      const valRes = readVarint(buf, pos);
+      if (!valRes) return null;
+      pos = valRes.next;
+      if (wantedFields.has(fieldNum) && !result.has(fieldNum)) {
+        result.set(fieldNum, valRes.value);
+      }
+    } else if (wireType === 1) {
+      if (pos + 8 > buf.length) return null;
+      pos += 8;
+    } else if (wireType === 2) {
+      const lenRes = readVarint(buf, pos);
+      if (!lenRes) return null;
+      pos = lenRes.next;
+      const len = lenRes.value;
+      if (len < 0 || pos + len > buf.length) return null;
+      if (wantedFields.has(fieldNum) && !result.has(fieldNum)) {
+        result.set(fieldNum, buf.subarray(pos, pos + len));
+      }
+      pos += len;
+    } else if (wireType === 5) {
+      if (pos + 4 > buf.length) return null;
+      pos += 4;
+    } else {
+      return null;
+    }
+  }
+  return result;
+}
+var TS_FIELDS = /* @__PURE__ */ new Set([1, 2]);
+var STEP_FIELDS = /* @__PURE__ */ new Set([1, 6, 7, 8, 9]);
+function tsToMs(sub) {
+  if (!(sub instanceof Uint8Array)) return null;
+  const parsed = parseTopLevel(sub, TS_FIELDS);
+  if (!parsed) return null;
+  const secRaw = parsed.get(1);
+  if (typeof secRaw !== "number" || !Number.isFinite(secRaw)) return null;
+  const nanosRaw = parsed.get(2);
+  const nanos = typeof nanosRaw === "number" && Number.isFinite(nanosRaw) ? nanosRaw : 0;
+  return secRaw * 1e3 + nanos / 1e6;
+}
+function parseStepTimingMetadata(raw) {
+  let buf = null;
+  if (raw instanceof Uint8Array) {
+    buf = raw;
+  } else if (Buffer.isBuffer(raw)) {
+    buf = raw;
+  } else if (raw instanceof ArrayBuffer) {
+    buf = new Uint8Array(raw);
+  }
+  if (!buf || buf.length === 0) return null;
+  const fields = parseTopLevel(buf, STEP_FIELDS);
+  if (!fields) return null;
+  if (!fields.has(9)) return null;
+  const startMs = tsToMs(fields.get(1));
+  const firstTokenMs = tsToMs(fields.get(6));
+  const completedMs = tsToMs(fields.get(7)) ?? tsToMs(fields.get(8));
+  if (startMs === null || firstTokenMs === null || completedMs === null) {
+    return null;
+  }
+  const ttft = firstTokenMs - startMs;
+  const total = completedMs - startMs;
+  if (!Number.isFinite(ttft) || !Number.isFinite(total) || ttft < 0 || total < ttft || total > 36e5) {
+    return null;
+  }
+  return { startMs, firstTokenMs, completedMs };
+}
+function loadConversationTimings(dbPath) {
+  const sqlite = getSqlite();
+  if (!sqlite) return null;
+  const dbStat = safeStat2(dbPath);
+  if (!dbStat || !dbStat.isFile()) return null;
+  const walStat = safeStat2(`${dbPath}-wal`);
+  const mtimeKey = `${dbStat.mtimeMs}:${dbStat.size}:${walStat?.mtimeMs ?? 0}:${walStat?.size ?? 0}`;
+  const cached2 = timingCache.get(dbPath);
+  if (cached2 && cached2.mtimeKey === mtimeKey) {
+    return cached2.timings;
+  }
+  const timings = /* @__PURE__ */ new Map();
+  let db = null;
+  try {
+    db = new sqlite.DatabaseSync(dbPath, { readOnly: true });
+    const rows = db.prepare("SELECT idx, metadata FROM steps WHERE metadata IS NOT NULL").all();
+    for (const row of rows) {
+      const idx = typeof row.idx === "number" && Number.isFinite(row.idx) ? row.idx : null;
+      if (idx === null) continue;
+      const timing = parseStepTimingMetadata(row.metadata);
+      if (timing) {
+        timings.set(idx, timing);
+      }
+    }
+    timingCache.set(dbPath, { mtimeKey, timings });
+    return timings;
+  } catch (err) {
+    console.error(`[token-monitor] Read-only timing DB warning (${dbPath}):`, err);
+    return cached2 ? cached2.timings : timings;
+  } finally {
+    try {
+      db?.close();
+    } catch {
+    }
+  }
+}
+function scanAllTimings(geminiDir) {
+  const available = getSqlite() !== null;
+  const map2 = /* @__PURE__ */ new Map();
+  if (!available) {
+    return { available: false, map: map2 };
+  }
+  const roots = [
+    { source: "app", dir: import_node_path3.default.join(geminiDir, "antigravity", "conversations") },
+    { source: "cli", dir: import_node_path3.default.join(geminiDir, "antigravity-cli", "conversations") }
+  ];
+  for (const root of roots) {
+    let entries;
+    try {
+      entries = import_node_fs3.default.readdirSync(root.dir, { withFileTypes: true });
+    } catch {
+      continue;
+    }
+    for (const entry of entries) {
+      if (!entry.isFile() || !entry.name.endsWith(".db")) continue;
+      const convId = entry.name.slice(0, -3);
+      if (!convId) continue;
+      const dbPath = import_node_path3.default.join(root.dir, entry.name);
+      const dbTimings = loadConversationTimings(dbPath);
+      if (!dbTimings) continue;
+      for (const [idx, timing] of dbTimings) {
+        map2.set(`${root.source}:${convId}:${idx}`, timing);
+      }
+    }
+  }
+  return { available: true, map: map2 };
+}
+
+// src/server/performance.ts
+function computeLatencyStats(values) {
+  const n = values.length;
+  if (n === 0) {
+    return { avg: null, p50: null, p90: null, min: null, max: null };
+  }
+  const sorted = [...values].sort((a, b) => a - b);
+  let sum = 0;
+  for (const v of sorted) sum += v;
+  const p50Idx = Math.max(0, Math.min(n - 1, Math.ceil(0.5 * n) - 1));
+  const p90Idx = Math.max(0, Math.min(n - 1, Math.ceil(0.9 * n) - 1));
+  return {
+    avg: sum / n,
+    p50: sorted[p50Idx],
+    p90: sorted[p90Idx],
+    min: sorted[0],
+    max: sorted[n - 1]
+  };
+}
+function compareRequests(a, b, sortBy, sortDir, startMsMap) {
+  const factor = sortDir === "asc" ? 1 : -1;
+  if (sortBy === "speed") {
+    const aNull = a.tokensPerSec === null;
+    const bNull = b.tokensPerSec === null;
+    if (aNull && bNull) {
+      return (startMsMap.get(b.key) ?? 0) - (startMsMap.get(a.key) ?? 0);
+    }
+    if (aNull) return 1;
+    if (bNull) return -1;
+    const diff = a.tokensPerSec - b.tokensPerSec;
+    if (diff !== 0) return diff * factor;
+  } else if (sortBy === "ttft") {
+    const diff = a.ttftMs - b.ttftMs;
+    if (diff !== 0) return diff * factor;
+  } else if (sortBy === "total") {
+    const diff = a.totalMs - b.totalMs;
+    if (diff !== 0) return diff * factor;
+  } else if (sortBy === "output") {
+    const diff = a.outputTokens - b.outputTokens;
+    if (diff !== 0) return diff * factor;
+  } else {
+    const diff = (startMsMap.get(a.key) ?? 0) - (startMsMap.get(b.key) ?? 0);
+    if (diff !== 0) return diff * factor;
+  }
+  return (startMsMap.get(b.key) ?? 0) - (startMsMap.get(a.key) ?? 0);
+}
+function aggregatePerformance(geminiDir, params = {}) {
+  const sourceFilter = params.source === "app" || params.source === "cli" ? params.source : "all";
+  const timeZone = resolveTimeZone(params.timeZone);
+  const toLocalDate = createDateFormatter(timeZone);
+  const startDate = params.startDate && /^\d{4}-\d{2}-\d{2}$/.test(params.startDate) ? params.startDate : null;
+  const endDate = params.endDate && /^\d{4}-\d{2}-\d{2}$/.test(params.endDate) ? params.endDate : null;
+  const modelFilter = params.modelFilter && params.modelFilter.trim() && params.modelFilter !== "all" ? params.modelFilter.trim() : null;
+  const sortBy = params.sortBy === "ttft" || params.sortBy === "total" || params.sortBy === "speed" || params.sortBy === "output" ? params.sortBy : "time";
+  const sortDir = params.sortDir === "asc" ? "asc" : "desc";
+  const rawLimit = typeof params.limit === "number" && Number.isFinite(params.limit) ? params.limit : 300;
+  const limit = Math.max(1, Math.min(1e3, Math.round(rawLimit)));
+  const { steps, titles, fallbackTitles } = scanLocalData(geminiDir);
+  const { available: timingAvailable, map: timingMap } = scanAllTimings(geminiDir);
+  const unavailableReason = timingAvailable ? null : `\u8BFB\u53D6\u8BF7\u6C42\u8BA1\u65F6\u9700\u8981 Node.js 22.5+\uFF08\u5F53\u524D ${process.version}\uFF09\uFF0C\u8BF7\u5347\u7EA7 Node \u540E\u91CD\u542F Antigravity\u3002`;
+  const items = [];
+  const startMsMap = /* @__PURE__ */ new Map();
+  let untimedRequests = 0;
+  let totalOutputTokens = 0;
+  const ttftList = [];
+  const totalList = [];
+  const speedList = [];
+  const modelGroups = /* @__PURE__ */ new Map();
+  for (const step of steps) {
+    if (sourceFilter !== "all" && step.source !== sourceFilter) continue;
+    const date5 = toLocalDate(step.createdAt);
+    if (startDate && date5 < startDate) continue;
+    if (endDate && date5 > endDate) continue;
+    if (modelFilter && step.model !== modelFilter && normalizeModelKey(step.model) !== modelFilter) {
+      continue;
+    }
+    const timingKey = `${step.source}:${step.conversationId}:${step.stepIndex}`;
+    const timing = timingMap.get(timingKey);
+    if (!timing) {
+      untimedRequests += 1;
+      continue;
+    }
+    const ttftMs = Math.max(0, timing.firstTokenMs - timing.startMs);
+    const totalMs = Math.max(ttftMs, timing.completedMs - timing.startMs);
+    const generationMs = Math.max(0, totalMs - ttftMs);
+    const tokensPerSec = step.outputTokens > 0 && totalMs > 0 ? step.outputTokens / (totalMs / 1e3) : null;
+    const convKey = `${step.source}:${step.conversationId}`;
+    const conversationTitle = titles.get(convKey) || fallbackTitles.get(convKey) || `\u4F1A\u8BDD ${step.conversationId.slice(0, 8)}`;
+    const item = {
+      key: timingKey,
+      conversationId: step.conversationId,
+      conversationTitle,
+      source: step.source,
+      stepIndex: step.stepIndex,
+      startedAt: new Date(timing.startMs).toISOString(),
+      model: step.model,
+      inputTokens: step.inputTokens,
+      cacheReadTokens: step.cacheReadTokens,
+      outputTokens: step.outputTokens,
+      ttftMs,
+      totalMs,
+      generationMs,
+      tokensPerSec
+    };
+    items.push(item);
+    startMsMap.set(timingKey, timing.startMs);
+    totalOutputTokens += step.outputTokens;
+    ttftList.push(ttftMs);
+    totalList.push(totalMs);
+    if (tokensPerSec !== null) {
+      speedList.push(tokensPerSec);
+    }
+    let group = modelGroups.get(step.model);
+    if (!group) {
+      group = { requests: 0, outputTokens: 0, ttft: [], total: [], speed: [] };
+      modelGroups.set(step.model, group);
+    }
+    group.requests += 1;
+    group.outputTokens += step.outputTokens;
+    group.ttft.push(ttftMs);
+    group.total.push(totalMs);
+    if (tokensPerSec !== null) {
+      group.speed.push(tokensPerSec);
+    }
+  }
+  const byModel = Array.from(modelGroups.entries()).map(([model, g]) => ({
+    model,
+    requests: g.requests,
+    outputTokens: g.outputTokens,
+    ttftMs: computeLatencyStats(g.ttft),
+    totalMs: computeLatencyStats(g.total),
+    tokensPerSec: computeLatencyStats(g.speed)
+  })).sort((a, b) => b.requests - a.requests || b.outputTokens - a.outputTokens);
+  items.sort((a, b) => compareRequests(a, b, sortBy, sortDir, startMsMap));
+  return {
+    generatedAt: (/* @__PURE__ */ new Date()).toISOString(),
+    timeZone,
+    timingAvailable,
+    unavailableReason,
+    filters: {
+      startDate,
+      endDate,
+      source: sourceFilter,
+      modelFilter,
+      sortBy,
+      sortDir,
+      limit
+    },
+    summary: {
+      timedRequests: items.length,
+      untimedRequests,
+      outputTokens: totalOutputTokens,
+      ttftMs: computeLatencyStats(ttftList),
+      totalMs: computeLatencyStats(totalList),
+      tokensPerSec: computeLatencyStats(speedList)
+    },
+    byModel,
+    requests: items.slice(0, limit),
+    totalMatched: items.length
+  };
+}
+
 // src/server/index.ts
 var APP_RESOURCE_URI = "ui://token-monitor/dashboard.html";
 function parseCliArgs(argv) {
-  let dataDir = import_node_path3.default.join(
+  let dataDir = import_node_path4.default.join(
     import_node_os2.default.homedir(),
     ".gemini",
     "antigravity",
@@ -37536,14 +37872,14 @@ function getAppHtmlPath() {
   if (process.env.TOKEN_MONITOR_APP_HTML) {
     return process.env.TOKEN_MONITOR_APP_HTML;
   }
-  return import_node_path3.default.join(__dirname, "app.html");
+  return import_node_path4.default.join(__dirname, "app.html");
 }
 function loadAppHtml() {
   const htmlPath = getAppHtmlPath();
-  if (!import_node_fs3.default.existsSync(htmlPath)) {
+  if (!import_node_fs4.default.existsSync(htmlPath)) {
     throw new Error(`UI bundle not found at ${htmlPath}`);
   }
-  return import_node_fs3.default.readFileSync(htmlPath, "utf8");
+  return import_node_fs4.default.readFileSync(htmlPath, "utf8");
 }
 function formatSummaryText(payload) {
   const { dashboard } = payload;
@@ -37590,12 +37926,17 @@ var SaveOverridesSchema = external_exports.object({
 var ResetOverridesSchema = external_exports.object({
   modelKey: external_exports.string().optional()
 });
+var PerformanceQuerySchema = UsageQuerySchema.extend({
+  sortBy: external_exports.enum(["time", "ttft", "total", "speed", "output"]).optional(),
+  sortDir: external_exports.enum(["asc", "desc"]).optional(),
+  limit: external_exports.number().int().min(1).max(1e3).optional()
+});
 async function main() {
   const { dataDir, geminiDir } = parseCliArgs(process.argv.slice(2));
   const server = new McpServer(
     {
       name: "agy-token-monitor",
-      version: "1.0.0"
+      version: "1.1.0"
     },
     {
       capabilities: {
@@ -37770,6 +38111,26 @@ async function main() {
       return {
         content: [{ type: "text", text: "reset" }],
         structuredContent: pricing
+      };
+    }
+  );
+  server.registerTool(
+    "query_request_performance",
+    {
+      title: "Query Request Performance",
+      description: "App-only query for per-request latency (TTFT, total) and output speed (tok/s).",
+      inputSchema: PerformanceQuerySchema,
+      _meta: {
+        ui: {
+          visibility: ["app"]
+        }
+      }
+    },
+    async (args) => {
+      const payload = aggregatePerformance(geminiDir, args ?? {});
+      return {
+        content: [{ type: "text", text: "ok" }],
+        structuredContent: payload
       };
     }
   );

@@ -152,9 +152,165 @@ function createSyntheticFixtures(geminiDir) {
   );
 }
 
+function encodeVarint(val) {
+  let v = Math.floor(val);
+  const bytes = [];
+  do {
+    let b = v % 128;
+    v = Math.floor(v / 128);
+    if (v > 0) b |= 0x80;
+    bytes.push(b);
+  } while (v > 0);
+  return Buffer.from(bytes);
+}
+
+function fieldVarint(fieldNum, val) {
+  return Buffer.concat([encodeVarint(fieldNum * 8), encodeVarint(val)]);
+}
+
+function fieldBytes(fieldNum, payload) {
+  return Buffer.concat([
+    encodeVarint(fieldNum * 8 + 2),
+    encodeVarint(payload.length),
+    payload,
+  ]);
+}
+
+function fieldFixed64(fieldNum, payload8) {
+  return Buffer.concat([encodeVarint(fieldNum * 8 + 1), payload8]);
+}
+
+function encodeTimestamp(ms) {
+  const sec = Math.floor(ms / 1000);
+  const nanos = Math.round((ms % 1000) * 1e6);
+  return Buffer.concat([fieldVarint(1, sec), fieldVarint(2, nanos)]);
+}
+
+function encodeStepMetadata({ t0, t1, t2, outTokens, includeUsage }) {
+  const parts = [
+    fieldBytes(1, encodeTimestamp(t0)),
+    fieldVarint(3, 2),
+    fieldBytes(4, Buffer.from("synthetic-step-meta", "utf8")),
+    fieldFixed64(10, Buffer.alloc(8)),
+    fieldBytes(6, encodeTimestamp(t1)),
+    fieldBytes(7, encodeTimestamp(t2)),
+    fieldBytes(8, encodeTimestamp(t2)),
+  ];
+  if (includeUsage) {
+    parts.push(fieldBytes(9, fieldVarint(3, outTokens)));
+  }
+  return Buffer.concat(parts);
+}
+
+async function createSyntheticTimingDbs(geminiDir) {
+  let sqliteMod;
+  try {
+    sqliteMod = await import("node:sqlite");
+  } catch {
+    return false;
+  }
+  if (!sqliteMod || typeof sqliteMod.DatabaseSync !== "function") {
+    return false;
+  }
+
+  const writeDb = (relPath, rows) => {
+    const dbPath = path.join(geminiDir, relPath);
+    fs.mkdirSync(path.dirname(dbPath), { recursive: true });
+    const db = new sqliteMod.DatabaseSync(dbPath);
+    try {
+      db.exec(
+        "CREATE TABLE steps (idx integer PRIMARY KEY, step_type integer NOT NULL DEFAULT 0, metadata blob)",
+      );
+      const stmt = db.prepare(
+        "INSERT INTO steps (idx, step_type, metadata) VALUES (?, ?, ?)",
+      );
+      for (const row of rows) {
+        stmt.run(row.idx, row.stepType, row.metadata);
+      }
+    } finally {
+      db.close();
+    }
+  };
+
+  // conv-gemini-1: idx0 tool-like (no field 9), idx1 ttft=2000/total=7000/out=500 (71.43 tok/s), idx2 ttft=1500/total=4500/out=300 (66.67 tok/s)
+  const g1 = Date.parse("2026-10-05T02:00:05Z");
+  const g2 = Date.parse("2026-10-05T02:00:15Z");
+  writeDb(path.join("antigravity", "conversations", "conv-gemini-1.db"), [
+    {
+      idx: 0,
+      stepType: 132,
+      metadata: encodeStepMetadata({
+        t0: Date.parse("2026-10-05T02:00:00Z"),
+        t1: Date.parse("2026-10-05T02:00:01Z"),
+        t2: Date.parse("2026-10-05T02:00:02Z"),
+        outTokens: 0,
+        includeUsage: false,
+      }),
+    },
+    {
+      idx: 1,
+      stepType: 15,
+      metadata: encodeStepMetadata({
+        t0: g1,
+        t1: g1 + 2000,
+        t2: g1 + 7000,
+        outTokens: 500,
+        includeUsage: true,
+      }),
+    },
+    {
+      idx: 2,
+      stepType: 15,
+      metadata: encodeStepMetadata({
+        t0: g2,
+        t1: g2 + 1500,
+        t2: g2 + 4500,
+        outTokens: 300,
+        includeUsage: true,
+      }),
+    },
+  ]);
+
+  // conv-claude-1: idx1 ttft=3000/total=8000/out=1000 (125.00 tok/s), idx2 omitted (untimed)
+  const c1 = Date.parse("2026-10-06T03:00:10Z");
+  writeDb(path.join("antigravity", "conversations", "conv-claude-1.db"), [
+    {
+      idx: 1,
+      stepType: 15,
+      metadata: encodeStepMetadata({
+        t0: c1,
+        t1: c1 + 3000,
+        t2: c1 + 8000,
+        outTokens: 1000,
+        includeUsage: true,
+      }),
+    },
+  ]);
+
+  // conv-cli-1: idx1 ttft=1000/total=1020/out=400 (end-to-end 400/1.020 ≈ 392.157 tok/s)
+  const cli1 = Date.parse("2026-09-20T04:00:05Z");
+  writeDb(path.join("antigravity-cli", "conversations", "conv-cli-1.db"), [
+    {
+      idx: 1,
+      stepType: 15,
+      metadata: encodeStepMetadata({
+        t0: cli1,
+        t1: cli1 + 1000,
+        t2: cli1 + 1020,
+        outTokens: 400,
+        includeUsage: true,
+      }),
+    },
+  ]);
+
+  return true;
+}
+
 async function main() {
+  let syntheticDbReady = false;
   if (tempGeminiDir) {
     createSyntheticFixtures(tempGeminiDir);
+    syntheticDbReady = await createSyntheticTimingDbs(tempGeminiDir);
   }
 
   const serverArgs = ["--no-warnings", serverPath, "--data-dir", tempDataDir];
@@ -195,6 +351,7 @@ async function main() {
 
     for (const appOnly of [
       "query_token_usage",
+      "query_request_performance",
       "get_pricing_config",
       "save_pricing_overrides",
       "reset_pricing_overrides",
@@ -364,6 +521,101 @@ async function main() {
       `Expected restored cost (${restoredCost}) == baseCost (${baseCost})`,
     );
     console.log("PASS 5: Pricing override persistence & reset verified");
+
+    // 6. Verify query_request_performance
+    if (!isLive && !syntheticDbReady) {
+      console.log("SKIP PASS 6: node:sqlite unavailable in current Node runtime");
+    } else {
+      const perfCall = await client.callTool({
+        name: "query_request_performance",
+        arguments: {},
+      });
+      assert.ok(!perfCall.isError, "query_request_performance must succeed");
+      assert.ok(perfCall.structuredContent, "query_request_performance must return structuredContent");
+      const perfBytes = Buffer.byteLength(
+        JSON.stringify(perfCall.structuredContent),
+        "utf8",
+      );
+      assert.ok(perfBytes < 1024 * 1024, `perf structuredContent ${perfBytes} must be < 1 MiB`);
+
+      const perf = perfCall.structuredContent;
+      if (isLive) {
+        assert.equal(perf.timingAvailable, true);
+        assert.ok(perf.summary.timedRequests > 0, "Live data must have timed requests");
+        for (const r of perf.requests) {
+          assert.ok(r.ttftMs >= 0 && r.ttftMs <= r.totalMs, `Invalid timing on ${r.key}`);
+          if (r.outputTokens > 0 && r.totalMs > 0) {
+            const expectedTps = r.outputTokens / (r.totalMs / 1000);
+            assert.ok(
+              Math.abs(r.tokensPerSec - expectedTps) < 1e-6,
+              `Expected end-to-end speed ${expectedTps} on ${r.key}, got ${r.tokensPerSec}`,
+            );
+          }
+        }
+        const ttftP50 = perf.summary.ttftMs.p50;
+        const speedP50 = perf.summary.tokensPerSec.p50;
+        const speedMax = perf.summary.tokensPerSec.max;
+        console.log(
+          `PASS 6 (live): timed=${perf.summary.timedRequests}, untimed=${perf.summary.untimedRequests}, ttftP50=${ttftP50 !== null ? (ttftP50 / 1000).toFixed(2) + "s" : "N/A"}, speedP50=${speedP50 !== null ? speedP50.toFixed(1) + " tok/s" : "N/A"}, speedMax=${speedMax !== null ? speedMax.toFixed(1) + " tok/s" : "N/A"}`,
+        );
+      } else {
+        assert.equal(perf.timingAvailable, true);
+        assert.equal(perf.summary.timedRequests, 4);
+        assert.equal(perf.summary.untimedRequests, 2);
+        assert.equal(perf.summary.ttftMs.avg, 1875);
+        assert.equal(perf.summary.ttftMs.p50, 1500);
+        assert.equal(perf.summary.ttftMs.p90, 3000);
+        assert.equal(perf.summary.totalMs.avg, 5130);
+        assert.ok(
+          Math.abs(perf.summary.tokensPerSec.avg - 163.813) < 0.01,
+          `Expected avg speed ~163.81, got ${perf.summary.tokensPerSec.avg}`,
+        );
+        assert.ok(
+          Math.abs(perf.summary.tokensPerSec.max - 392.1569) < 0.01,
+          `Expected max speed ~392.16, got ${perf.summary.tokensPerSec.max}`,
+        );
+
+        const speedDesc = (
+          await client.callTool({
+            name: "query_request_performance",
+            arguments: { sortBy: "speed", sortDir: "desc" },
+          })
+        ).structuredContent;
+        assert.equal(speedDesc.requests[0].source, "cli");
+
+        const ttftAsc = (
+          await client.callTool({
+            name: "query_request_performance",
+            arguments: { sortBy: "ttft", sortDir: "asc" },
+          })
+        ).structuredContent;
+        assert.equal(ttftAsc.requests[0].ttftMs, 1000);
+
+        const cliPerf = (
+          await client.callTool({
+            name: "query_request_performance",
+            arguments: { source: "cli" },
+          })
+        ).structuredContent;
+        assert.equal(cliPerf.summary.timedRequests, 1);
+
+        const octPerf = (
+          await client.callTool({
+            name: "query_request_performance",
+            arguments: {
+              startDate: "2026-10-01",
+              endDate: "2026-10-31",
+              timeZone: "Asia/Shanghai",
+            },
+          })
+        ).structuredContent;
+        assert.equal(octPerf.summary.timedRequests, 3);
+        assert.equal(octPerf.summary.untimedRequests, 2);
+        console.log(
+          `PASS 6 (synthetic): timing metrics verified (timed=4, untimed=2, ttftAvg=1875ms, speedAvg=${perf.summary.tokensPerSec.avg.toFixed(2)} tok/s)`,
+        );
+      }
+    }
   } finally {
     await client.close();
     fs.rmSync(tempDataDir, { recursive: true, force: true });

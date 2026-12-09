@@ -473,3 +473,27 @@ body {
   padding: 28px 16px;
   color: var(--tm-fg-3);
 }
+
+.tm-good {
+  color: var(--tm-success-fg);
+  font-weight: 600;
+}
+
+.tm-warn {
+  color: var(--tm-warn-fg);
+  font-weight: 600;
+}
+
+.tm-bad {
+  color: var(--tm-danger-fg);
+  font-weight: 600;
+}
+
+.tm-th-sort {
+  cursor: pointer;
+  user-select: none;
+}
+
+.tm-th-sort:hover {
+  color: var(--tm-fg);
+}

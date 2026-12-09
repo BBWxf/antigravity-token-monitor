@@ -170,18 +170,18 @@ function parseTranscriptFile(
   return entry;
 }
 
-interface SqliteDatabaseLike {
-  prepare(sql: string): { all(): Array<{ conversation_id?: string; title?: string }> };
+export interface SqliteDatabaseLike {
+  prepare(sql: string): { all(): Array<Record<string, unknown>> };
   close(): void;
 }
 
-interface SqliteModuleLike {
+export interface SqliteModuleLike {
   DatabaseSync: new (path: string, options?: { readOnly?: boolean }) => SqliteDatabaseLike;
 }
 
 let cachedSqlite: SqliteModuleLike | null | undefined;
 
-function getSqlite(): SqliteModuleLike | null {
+export function getSqlite(): SqliteModuleLike | null {
   if (cachedSqlite !== undefined) return cachedSqlite;
   try {
     // Dynamically load node:sqlite so Node 18/20 degrades gracefully without crashing
@@ -215,8 +215,10 @@ function loadConversationTitles(dbPath: string): Map<string, string> {
       .prepare("SELECT conversation_id, title FROM conversation_summaries")
       .all();
     for (const row of rows) {
-      if (row.conversation_id && row.title && row.title.trim()) {
-        titles.set(row.conversation_id, row.title.trim());
+      const cid = typeof row.conversation_id === "string" ? row.conversation_id : "";
+      const title = typeof row.title === "string" ? row.title.trim() : "";
+      if (cid && title) {
+        titles.set(cid, title);
       }
     }
     titleCache.set(dbPath, { mtimeKey, titles });
@@ -237,7 +239,7 @@ export function getDefaultGeminiDir(): string {
   return path.join(os.homedir(), ".gemini");
 }
 
-function resolveTimeZone(requested?: string): string {
+export function resolveTimeZone(requested?: string): string {
   const candidates = [
     requested,
     Intl.DateTimeFormat().resolvedOptions().timeZone,
@@ -255,7 +257,7 @@ function resolveTimeZone(requested?: string): string {
   return "UTC";
 }
 
-function createDateFormatter(timeZone: string): (iso: string) => string {
+export function createDateFormatter(timeZone: string): (iso: string) => string {
   const fmt = new Intl.DateTimeFormat("en-CA", {
     timeZone,
     year: "numeric",
@@ -273,13 +275,13 @@ function createDateFormatter(timeZone: string): (iso: string) => string {
   };
 }
 
-interface ScannedDataset {
+export interface ScannedDataset {
   steps: RawUsageStep[];
   titles: Map<string, string>;
   fallbackTitles: Map<string, string>;
 }
 
-function scanLocalData(geminiDir: string): ScannedDataset {
+export function scanLocalData(geminiDir: string): ScannedDataset {
   const roots: Array<{ source: SourceKind; dir: string }> = [
     { source: "app", dir: path.join(geminiDir, "antigravity") },
     { source: "cli", dir: path.join(geminiDir, "antigravity-cli") },

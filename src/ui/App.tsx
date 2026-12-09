@@ -4,7 +4,10 @@ import type {
   CacheWriteTtl,
   DashboardPayload,
   ModelPrice,
+  PerfSortKey,
+  PerformancePayload,
   PricingConfigPayload,
+  SortDir,
   SourceFilter,
 } from "../shared/types";
 import {
@@ -20,8 +23,9 @@ import { useMcpApp } from "./useMcpApp";
 import { TrendChart } from "./components/TrendChart";
 import { BillingPanel } from "./components/BillingPanel";
 import { SessionsPanel } from "./components/SessionsPanel";
+import { PerformancePanel } from "./components/PerformancePanel";
 
-type TabId = "overview" | "billing" | "sessions";
+type TabId = "overview" | "billing" | "sessions" | "performance";
 type DatePreset = "today" | "7d" | "30d" | "month" | "all" | "custom";
 
 export const App: React.FC = () => {
@@ -48,6 +52,12 @@ export const App: React.FC = () => {
   const [modelFilter, setModelFilter] = useState<string>("all");
   const [cacheWriteMode, setCacheWriteMode] = useState<CacheWriteMode>("exact");
   const [cacheWriteTtl, setCacheWriteTtl] = useState<CacheWriteTtl>("5m");
+
+  const [perf, setPerf] = useState<PerformancePayload | null>(null);
+  const [perfBusy, setPerfBusy] = useState(false);
+  const [perfError, setPerfError] = useState<string | null>(null);
+  const [perfSortBy, setPerfSortBy] = useState<PerfSortKey>("time");
+  const [perfSortDir, setPerfSortDir] = useState<SortDir>("desc");
 
   const hydratedInitial = useRef(false);
 
@@ -132,6 +142,57 @@ export const App: React.FC = () => {
     }, 350);
     return () => clearTimeout(timer);
   }, [connected, fetchDashboard, callTool]);
+
+  const fetchPerformance = useCallback(async () => {
+    if (!connected) return;
+    setPerfBusy(true);
+    setPerfError(null);
+    try {
+      const res = await callTool<PerformancePayload>("query_request_performance", {
+        source,
+        startDate: startDate || undefined,
+        endDate: endDate || undefined,
+        modelFilter: modelFilter !== "all" ? modelFilter : undefined,
+        timeZone: hostTimeZone,
+        sortBy: perfSortBy,
+        sortDir: perfSortDir,
+        limit: 300,
+      });
+      setPerf(res);
+    } catch (err) {
+      setPerfError(err instanceof Error ? err.message : String(err));
+    } finally {
+      setPerfBusy(false);
+    }
+  }, [
+    connected,
+    source,
+    startDate,
+    endDate,
+    modelFilter,
+    hostTimeZone,
+    perfSortBy,
+    perfSortDir,
+    callTool,
+  ]);
+
+  const fetchPerfRef = useRef(fetchPerformance);
+  fetchPerfRef.current = fetchPerformance;
+
+  useEffect(() => {
+    if (connected && tab === "performance") {
+      fetchPerfRef.current();
+    }
+  }, [connected, tab, dashboard?.generatedAt, perfSortBy, perfSortDir]);
+
+  const handlePerfSort = (key: PerfSortKey) => {
+    if (perfSortBy === key) {
+      setPerfSortDir((prev) => (prev === "desc" ? "asc" : "desc"));
+    } else {
+      setPerfSortBy(key);
+      setPerfSortDir("desc");
+    }
+  };
 
   const applyDatePreset = (preset: DatePreset) => {
     const today = getTodayYmd(hostTimeZone);
@@ -374,6 +435,13 @@ export const App: React.FC = () => {
         >
           会话明细 ({dashboard?.totalConversationCount ?? 0})
         </button>
+        <button
+          type="button"
+          className={`tm-tab ${tab === "performance" ? "active" : ""}`}
+          onClick={() => setTab("performance")}
+        >
+          请求性能
+        </button>
       </nav>
 
       {!dashboard ? (
@@ -557,6 +625,18 @@ export const App: React.FC = () => {
               totalConversationCount={dashboard.totalConversationCount}
               timeZone={dashboard.timeZone}
               cacheWriteMode={cacheWriteMode}
+            />
+          )}
+
+          {tab === "performance" && (
+            <PerformancePanel
+              perf={perf}
+              busy={perfBusy}
+              error={perfError}
+              timeZone={dashboard.timeZone}
+              sortBy={perfSortBy}
+              sortDir={perfSortDir}
+              onSort={handlePerfSort}
             />
           )}
         </>

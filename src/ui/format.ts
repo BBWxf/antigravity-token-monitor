@@ -71,3 +71,44 @@ export function escapeCsvCell(val: string | number): string {
   }
   return s;
 }
+
+export function formatSeconds(ms: number | null): string {
+  if (ms === null || !Number.isFinite(ms)) return "—";
+  return `${(ms / 1000).toFixed(2)}s`;
+}
+
+export function formatTps(v: number | null): string {
+  if (v === null || !Number.isFinite(v)) return "—";
+  return `${v.toFixed(1)} tok/s`;
+}
+
+export function formatLocalDateTimeSec(iso: string, timeZone?: string): string {
+  const ms = Date.parse(iso);
+  if (!Number.isFinite(ms)) return iso;
+  try {
+    return new Intl.DateTimeFormat("zh-CN", {
+      timeZone: timeZone || undefined,
+      month: "2-digit",
+      day: "2-digit",
+      hour: "2-digit",
+      minute: "2-digit",
+      second: "2-digit",
+      hour12: false,
+    }).format(new Date(ms));
+  } catch {
+    return iso.slice(0, 19).replace("T", " ");
+  }
+}
+
+export function latencyClass(ms: number): string {
+  if (ms <= 5000) return "tm-good";
+  if (ms <= 10000) return "tm-warn";
+  return "tm-bad";
+}
+
+export function speedClass(v: number | null): string {
+  if (v === null || !Number.isFinite(v)) return "";
+  if (v >= 60) return "tm-good";
+  if (v >= 25) return "tm-warn";
+  return "tm-bad";
+}
