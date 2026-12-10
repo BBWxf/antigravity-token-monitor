@@ -379,11 +379,13 @@ export function aggregateUsage(
   const availableModelSet = new Set<string>();
 
   for (const step of steps) {
-    availableModelSet.add(step.model);
     if (sourceFilter !== "all" && step.source !== sourceFilter) continue;
     const d = toLocalDate(step.createdAt);
     if (!minDate || d < minDate) minDate = d;
     if (!maxDate || d > maxDate) maxDate = d;
+    if (startDate && d < startDate) continue;
+    if (endDate && d > endDate) continue;
+    availableModelSet.add(step.model);
   }
 
   let requests = 0;

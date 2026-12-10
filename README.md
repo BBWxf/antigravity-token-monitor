@@ -44,7 +44,7 @@ git clone https://github.com/BBWxf/antigravity-token-monitor.git ~/.gemini/confi
 
 ### 方式二：无 Git 安装（下载 Release 压缩包）
 
-1. 前往 [Releases](https://github.com/BBWxf/antigravity-token-monitor/releases) 下载最新版本的 `token-monitor-v1.1.0.zip` 并解压。
+1. 前往 [Releases](https://github.com/BBWxf/antigravity-token-monitor/releases) 下载最新版本的 `token-monitor-v1.1.1.zip` 并解压。
 2. **Windows 用户**：直接双击解压目录中的 `install.bat` 即可自动完成安装。
 3. **macOS / Linux 用户**：将解压后的 `token-monitor` 文件夹复制到 `~/.gemini/config/plugins/token-monitor`。
 
@@ -87,7 +87,7 @@ npm install
 npm run build         # 构建单文件 UI (dist/app.html) 与服务端 (dist/server.cjs)
 npm run verify        # 使用内置测试数据运行端到端 MCP 协议校验
 npm run deploy        # 安装到本机 ~/.gemini/config/plugins/token-monitor
-npm run pack:release  # 生成 release/token-monitor-v1.1.0.zip 发布包
+npm run pack:release  # 生成 release/token-monitor-v1.1.1.zip 发布包
 ```
 
 ## License

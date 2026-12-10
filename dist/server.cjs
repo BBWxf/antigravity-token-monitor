@@ -36810,57 +36810,6 @@ var DEFAULT_MODEL_PRICES = [
     cacheReadPer1M: 0.2,
     cacheWritePer1M: 10,
     cacheWrite1hPer1M: 16
-  },
-  {
-    key: "claude-sonnet-4-6",
-    displayName: "Claude Sonnet 4.6",
-    provider: "Anthropic",
-    inputPer1M: 3,
-    outputPer1M: 15,
-    cacheReadPer1M: 0.3,
-    cacheWritePer1M: 3.75,
-    cacheWrite1hPer1M: 6,
-    longContextThreshold: 2e5,
-    longInputPer1M: 6,
-    longOutputPer1M: 22.5,
-    longCacheReadPer1M: 0.6,
-    longCacheWritePer1M: 7.5,
-    notes: "Long-context tier applies above 200K total prompt tokens."
-  },
-  {
-    key: "claude-opus-4-6",
-    displayName: "Claude Opus 4.6",
-    provider: "Anthropic",
-    inputPer1M: 5,
-    outputPer1M: 25,
-    cacheReadPer1M: 0.5,
-    cacheWritePer1M: 6.25,
-    cacheWrite1hPer1M: 10
-  },
-  {
-    key: "claude-sonnet-4-5",
-    displayName: "Claude Sonnet 4.5",
-    provider: "Anthropic",
-    inputPer1M: 3,
-    outputPer1M: 15,
-    cacheReadPer1M: 0.3,
-    cacheWritePer1M: 3.75,
-    cacheWrite1hPer1M: 6,
-    longContextThreshold: 2e5,
-    longInputPer1M: 6,
-    longOutputPer1M: 22.5,
-    longCacheReadPer1M: 0.6,
-    longCacheWritePer1M: 7.5
-  },
-  {
-    key: "claude-haiku-4-5",
-    displayName: "Claude Haiku 4.5",
-    provider: "Anthropic",
-    inputPer1M: 1,
-    outputPer1M: 5,
-    cacheReadPer1M: 0.1,
-    cacheWritePer1M: 1.25,
-    cacheWrite1hPer1M: 2
   }
 ];
 var DEFAULT_PRICE_MAP = new Map(
@@ -37270,11 +37219,13 @@ function aggregateUsage(geminiDir, dataDir, params = {}) {
   let maxDate = null;
   const availableModelSet = /* @__PURE__ */ new Set();
   for (const step of steps) {
-    availableModelSet.add(step.model);
     if (sourceFilter !== "all" && step.source !== sourceFilter) continue;
     const d = toLocalDate(step.createdAt);
     if (!minDate || d < minDate) minDate = d;
     if (!maxDate || d > maxDate) maxDate = d;
+    if (startDate && d < startDate) continue;
+    if (endDate && d > endDate) continue;
+    availableModelSet.add(step.model);
   }
   let requests = 0;
   let inputTokens = 0;
@@ -37936,7 +37887,7 @@ async function main() {
   const server = new McpServer(
     {
       name: "agy-token-monitor",
-      version: "1.1.0"
+      version: "1.1.1"
     },
     {
       capabilities: {

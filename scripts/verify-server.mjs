@@ -432,6 +432,29 @@ async function main() {
     if (!isLive) {
       assert.equal(cliDash.totals.requests, 1);
       assert.equal(cliDash.totals.totalTokens, 6400);
+      assert.deepEqual(
+        cliDash.availableModels,
+        ["gemini-3.8-flash-high"],
+        "CLI query availableModels must only contain CLI models",
+      );
+
+      const pricingCall = await client.callTool({
+        name: "get_pricing_config",
+        arguments: {},
+      });
+      const pricingKeys = new Set(
+        pricingCall.structuredContent.models.map((m) => m.key),
+      );
+      assert.ok(pricingKeys.has("claude-sonnet-5-5"), "Must include claude-sonnet-5-5");
+      assert.ok(pricingKeys.has("claude-opus-5-5"), "Must include claude-opus-5-5");
+      for (const legacy of [
+        "claude-sonnet-4-6",
+        "claude-opus-4-6",
+        "claude-sonnet-4-5",
+        "claude-haiku-4-5",
+      ]) {
+        assert.ok(!pricingKeys.has(legacy), `Deprecated model ${legacy} must be removed`);
+      }
 
       const dateCall = await client.callTool({
         name: "query_token_usage",
@@ -445,6 +468,11 @@ async function main() {
       assert.equal(dateDash.totals.requests, 5);
       assert.ok(
         dateDash.daily.every((d) => d.date >= "2026-10-01" && d.date <= "2026-10-31"),
+      );
+      assert.deepEqual(
+        dateDash.availableModels,
+        ["claude-opus-5-5-high", "gemini-4-neon-high"],
+        "Date-filtered availableModels must exclude out-of-range models",
       );
     }
 

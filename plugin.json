@@ -1,7 +1,7 @@
 {
   "name": "token-monitor",
   "displayName": "Token Monitor",
-  "version": "1.1.0",
+  "version": "1.1.1",
   "description": "Local read-only Antigravity App & CLI token monitor with input, output, cache breakdown, date filtering, USD API billing, and per-request latency/speed metrics.",
   "author": "BBWxf",
   "homepage": "https://github.com/BBWxf/antigravity-token-monitor",

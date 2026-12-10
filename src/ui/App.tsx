@@ -109,7 +109,20 @@ export const App: React.FC = () => {
           cacheWriteTtl: cwt,
           timeZone: hostTimeZone,
         });
-        setDashboard(res);
+        if (mf !== "all" && !res.availableModels.includes(mf)) {
+          setModelFilter("all");
+          const resetRes = await callTool<DashboardPayload>("query_token_usage", {
+            source: s,
+            startDate: sd || undefined,
+            endDate: ed || undefined,
+            cacheWriteMode: cwm,
+            cacheWriteTtl: cwt,
+            timeZone: hostTimeZone,
+          });
+          setDashboard(resetRes);
+        } else {
+          setDashboard(res);
+        }
       } catch (err) {
         setQueryError(err instanceof Error ? err.message : String(err));
       } finally {
