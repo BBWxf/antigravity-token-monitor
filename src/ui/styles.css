@@ -190,6 +190,23 @@ body {
   background: var(--tm-accent);
 }
 
+.tm-btn-sm {
+  padding: 2px 7px;
+  font-size: 11px;
+  border-radius: 5px;
+}
+
+.tm-btn-danger {
+  background: var(--tm-danger-bg);
+  border-color: var(--tm-danger-fg);
+  color: var(--tm-danger-fg);
+}
+
+.tm-btn-danger:hover:not(:disabled) {
+  opacity: 0.88;
+  background: var(--tm-danger-bg);
+}
+
 .tm-filter-bar {
   background: var(--tm-bg-2);
   border: 1px solid var(--tm-border);
@@ -409,6 +426,11 @@ body {
 .tm-pill-warn {
   background: var(--tm-warn-bg);
   color: var(--tm-warn-fg);
+}
+
+.tm-pill-archived {
+  background: rgba(139, 92, 246, 0.14);
+  color: var(--tm-output);
 }
 
 .tm-banner-warn {

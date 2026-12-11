@@ -11,8 +11,13 @@ import {
 interface SessionsPanelProps {
   conversations: ConversationSummaryItem[];
   totalConversationCount: number;
+  deletedArchivedCount: number;
   timeZone: string;
   cacheWriteMode: CacheWriteMode;
+  onDeleteArchived: (options: {
+    conversationKeys?: string[];
+    clearAllDeleted?: boolean;
+  }) => Promise<void>;
 }
 
 type SortKey = "time" | "cost" | "tokens";
@@ -20,12 +25,47 @@ type SortKey = "time" | "cost" | "tokens";
 export const SessionsPanel: React.FC<SessionsPanelProps> = ({
   conversations,
   totalConversationCount,
+  deletedArchivedCount,
   timeZone,
   cacheWriteMode,
+  onDeleteArchived,
 }) => {
   const [search, setSearch] = useState("");
   const [sortBy, setSortBy] = useState<SortKey>("time");
   const [copied, setCopied] = useState(false);
+  const [confirmKey, setConfirmKey] = useState<string | null>(null);
+  const [confirmClearAll, setConfirmClearAll] = useState(false);
+  const [purging, setPurging] = useState(false);
+
+  const handleRemoveSingle = async (convKey: string) => {
+    if (confirmKey !== convKey) {
+      setConfirmKey(convKey);
+      setConfirmClearAll(false);
+      return;
+    }
+    setPurging(true);
+    try {
+      await onDeleteArchived({ conversationKeys: [convKey] });
+    } finally {
+      setConfirmKey(null);
+      setPurging(false);
+    }
+  };
+
+  const handleClearAllDeleted = async () => {
+    if (!confirmClearAll) {
+      setConfirmClearAll(true);
+      setConfirmKey(null);
+      return;
+    }
+    setPurging(true);
+    try {
+      await onDeleteArchived({ clearAllDeleted: true });
+    } finally {
+      setConfirmClearAll(false);
+      setPurging(false);
+    }
+  };
 
   const filtered = useMemo(() => {
     const q = search.trim().toLowerCase();
@@ -50,6 +90,7 @@ export const SessionsPanel: React.FC<SessionsPanelProps> = ({
     const headers = [
       "ID",
       "Source",
+      "Status",
       "Title",
       "PrimaryModel",
       "LastTime",
@@ -67,6 +108,7 @@ export const SessionsPanel: React.FC<SessionsPanelProps> = ({
         [
           c.id,
           c.source,
+          c.isArchived ? "archived" : "active",
           c.title,
           c.primaryModel,
           c.lastTimestamp,
@@ -128,6 +170,20 @@ export const SessionsPanel: React.FC<SessionsPanelProps> = ({
             <option value="cost">按费用降序</option>
             <option value="tokens">按总 Token 降序</option>
           </select>
+          {deletedArchivedCount > 0 && (
+            <button
+              type="button"
+              className={`tm-btn ${confirmClearAll ? "tm-btn-danger" : ""}`}
+              disabled={purging}
+              title="从本地归档中永久清除所有原对话已删除的记录（不影响仍在磁盘上的对话）"
+              onClick={handleClearAllDeleted}
+              onBlur={() => setConfirmClearAll(false)}
+            >
+              {confirmClearAll
+                ? `确认清空 ${deletedArchivedCount} 条已删归档?`
+                : `清理已删归档 (${deletedArchivedCount})`}
+            </button>
+          )}
           <button type="button" className="tm-btn" onClick={exportCsv}>
             {copied ? "已导出 CSV" : "导出 CSV"}
           </button>
@@ -154,22 +210,59 @@ export const SessionsPanel: React.FC<SessionsPanelProps> = ({
               </tr>
             </thead>
             <tbody className="num">
-              {filtered.map((c) => (
-                <tr key={`${c.source}:${c.id}`}>
+              {filtered.map((c) => {
+                const convKey = `${c.source}:${c.id}`;
+                return (
+                <tr key={convKey}>
                   <td style={{ maxWidth: 260 }}>
                     <div
                       style={{
-                        fontWeight: 600,
-                        overflow: "hidden",
-                        textOverflow: "ellipsis",
-                        whiteSpace: "nowrap",
+                        display: "flex",
+                        alignItems: "center",
+                        gap: 6,
                       }}
-                      title={c.title}
                     >
-                      {c.title}
+                      <span
+                        style={{
+                          fontWeight: 600,
+                          overflow: "hidden",
+                          textOverflow: "ellipsis",
+                          whiteSpace: "nowrap",
+                        }}
+                        title={c.title}
+                      >
+                        {c.title}
+                      </span>
+                      {c.isArchived && (
+                        <span
+                          className="tm-pill tm-pill-archived"
+                          style={{ flexShrink: 0 }}
+                          title="原对话已从 Antigravity 删除，当前数据来自本地持久化归档"
+                        >
+                          已删归档
+                        </span>
+                      )}
                     </div>
-                    <div className="tm-muted">
-                      {formatLocalDateTime(c.lastTimestamp, timeZone)} · {c.id.slice(0, 8)}
+                    <div
+                      className="tm-muted"
+                      style={{ display: "flex", alignItems: "center", gap: 6 }}
+                    >
+                      <span>
+                        {formatLocalDateTime(c.lastTimestamp, timeZone)} · {c.id.slice(0, 8)}
+                      </span>
+                      {c.isArchived && (
+                        <button
+                          type="button"
+                          className={`tm-btn tm-btn-sm ${confirmKey === convKey ? "tm-btn-danger" : ""}`}
+                          disabled={purging}
+                          onClick={() => handleRemoveSingle(convKey)}
+                          onBlur={() => {
+                            if (confirmKey === convKey) setConfirmKey(null);
+                          }}
+                        >
+                          {confirmKey === convKey ? "确认移除" : "移除归档"}
+                        </button>
+                      )}
                     </div>
                   </td>
                   <td>
@@ -206,7 +299,8 @@ export const SessionsPanel: React.FC<SessionsPanelProps> = ({
                     <strong>{formatUsd(c.totalCostUsd)}</strong>
                   </td>
                 </tr>
-              ))}
+                );
+              })}
             </tbody>
           </table>
         </div>

@@ -14,6 +14,7 @@
   - **缓存写入 (`cache_write_tokens`)**：支持 **精确模式**（默认）与 **估算模式 (Claude)** 切换
 - **按日期区间筛选**：支持 `今日`、`近 7 天`、`近 30 天`、`本月`、`全部` 及任意自定义起止日期，并附带每日 Token 分布与每日费用趋势图。
 - **官方 API 等额计费面板 (USD)**：内置主流 Google Gemini 与 Anthropic Claude 官方单价，支持在界面中直接修改、恢复默认或新增自定义模型单价（持久化保存在插件数据目录）。
+- **删对话不丢记录（本地自动归档）**：后台每 60 秒及每次查询时自动将扫描到的 Token 消耗、会话标题与请求计时增量归档到插件数据目录 `${PLUGIN_DATA}/usage-archive.json`；后续在 Antigravity 中删除对话，历史消耗与性能统计依然完整保留，并支持在界面一键切换「含已删归档 / 仅现存」或手动清理已删归档。
 - **会话明细与导出**：支持按会话标题/模型搜索、按时间/费用/Token 排序及导出 CSV。
 - **请求性能监控**：统计每次 API 请求的首字延时（TTFT）、总延时与输出速度（tok/s），提供平均 / P50 / P90 汇总、按模型对比及单条请求明细排序与 CSV 导出。
 - **原生外观集成**：直接集成到 Antigravity 左侧导航栏与右侧辅助栏，自动适配浅色 / 深色主题，面板内所有交互均不消耗任何大模型 Token。
@@ -44,7 +45,7 @@ git clone https://github.com/BBWxf/antigravity-token-monitor.git ~/.gemini/confi
 
 ### 方式二：无 Git 安装（下载 Release 压缩包）
 
-1. 前往 [Releases](https://github.com/BBWxf/antigravity-token-monitor/releases) 下载最新版本的 `token-monitor-v1.1.1.zip` 并解压。
+1. 前往 [Releases](https://github.com/BBWxf/antigravity-token-monitor/releases) 下载最新版本的 `token-monitor-v1.2.0.zip` 并解压。
 2. **Windows 用户**：直接双击解压目录中的 `install.bat` 即可自动完成安装。
 3. **macOS / Linux 用户**：将解压后的 `token-monitor` 文件夹复制到 `~/.gemini/config/plugins/token-monitor`。
 
@@ -87,7 +88,7 @@ npm install
 npm run build         # 构建单文件 UI (dist/app.html) 与服务端 (dist/server.cjs)
 npm run verify        # 使用内置测试数据运行端到端 MCP 协议校验
 npm run deploy        # 安装到本机 ~/.gemini/config/plugins/token-monitor
-npm run pack:release  # 生成 release/token-monitor-v1.1.1.zip 发布包
+npm run pack:release  # 生成 release/token-monitor-v1.2.0.zip 发布包
 ```
 
 ## License

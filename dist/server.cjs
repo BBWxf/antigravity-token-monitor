@@ -3258,8 +3258,8 @@ var require_utils = __commonJS({
       }
       return ind;
     }
-    function removeDotSegments(path5) {
-      let input2 = path5;
+    function removeDotSegments(path6) {
+      let input2 = path6;
       const output2 = [];
       let nextSlash = -1;
       let len = 0;
@@ -3333,11 +3333,11 @@ var require_utils = __commonJS({
       }
       return output2.join("");
     }
-    function removeDotSegmentsRelative(path5) {
-      if (path5 === "" || path5[0] === "/") {
-        return removeDotSegments(path5);
+    function removeDotSegmentsRelative(path6) {
+      if (path6 === "" || path6[0] === "/") {
+        return removeDotSegments(path6);
       }
-      const segments = path5.split("/");
+      const segments = path6.split("/");
       const last = segments.length - 1;
       const output2 = [];
       let trailingDirectory = false;
@@ -3700,8 +3700,8 @@ var require_schemes = __commonJS({
       }
       if (wsComponent.resourceName) {
         const queryIndex = wsComponent.resourceName.indexOf("?");
-        const path5 = queryIndex === -1 ? wsComponent.resourceName : wsComponent.resourceName.slice(0, queryIndex);
-        wsComponent.path = path5 && path5 !== "/" ? path5 : void 0;
+        const path6 = queryIndex === -1 ? wsComponent.resourceName : wsComponent.resourceName.slice(0, queryIndex);
+        wsComponent.path = path6 && path6 !== "/" ? path6 : void 0;
         wsComponent.query = queryIndex === -1 ? void 0 : wsComponent.resourceName.slice(queryIndex + 1);
         wsComponent.resourceName = void 0;
       }
@@ -7238,12 +7238,12 @@ var require_dist = __commonJS({
         throw new Error(`Unknown format "${name}"`);
       return f;
     };
-    function addFormats(ajv, list, fs5, exportName) {
+    function addFormats(ajv, list, fs6, exportName) {
       var _a3;
       var _b;
       (_a3 = (_b = ajv.opts.code).formats) !== null && _a3 !== void 0 ? _a3 : _b.formats = (0, codegen_1._)`require("ajv-formats/dist/formats").${exportName}`;
       for (const f of list)
-        ajv.addFormat(f, fs5[f]);
+        ajv.addFormat(f, fs6[f]);
     }
     module2.exports = exports2 = formatsPlugin;
     Object.defineProperty(exports2, "__esModule", { value: true });
@@ -7252,9 +7252,9 @@ var require_dist = __commonJS({
 });
 
 // src/server/index.ts
-var import_node_fs4 = __toESM(require("node:fs"), 1);
+var import_node_fs5 = __toESM(require("node:fs"), 1);
 var import_node_os2 = __toESM(require("node:os"), 1);
-var import_node_path4 = __toESM(require("node:path"), 1);
+var import_node_path5 = __toESM(require("node:path"), 1);
 
 // node_modules/zod/v3/helpers/util.js
 var util;
@@ -7630,8 +7630,8 @@ function getErrorMap() {
 
 // node_modules/zod/v3/helpers/parseUtil.js
 var makeIssue = (params) => {
-  const { data, path: path5, errorMaps, issueData } = params;
-  const fullPath = [...path5, ...issueData.path || []];
+  const { data, path: path6, errorMaps, issueData } = params;
+  const fullPath = [...path6, ...issueData.path || []];
   const fullIssue = {
     ...issueData,
     path: fullPath
@@ -7746,11 +7746,11 @@ var errorUtil;
 
 // node_modules/zod/v3/types.js
 var ParseInputLazyPath = class {
-  constructor(parent, value, path5, key) {
+  constructor(parent, value, path6, key) {
     this._cachedPath = [];
     this.parent = parent;
     this.data = value;
-    this._path = path5;
+    this._path = path6;
     this._key = key;
   }
   get path() {
@@ -11706,10 +11706,10 @@ function mergeDefs(...defs) {
 function cloneDef(schema) {
   return mergeDefs(schema._zod.def);
 }
-function getElementAtPath(obj, path5) {
-  if (!path5)
+function getElementAtPath(obj, path6) {
+  if (!path6)
     return obj;
-  return path5.reduce((acc, key) => acc?.[key], obj);
+  return path6.reduce((acc, key) => acc?.[key], obj);
 }
 function promiseAllObject(promisesObj) {
   const keys = Object.keys(promisesObj);
@@ -12049,11 +12049,11 @@ function explicitlyAborted(x, startIndex = 0) {
   }
   return false;
 }
-function prefixIssues(path5, issues) {
+function prefixIssues(path6, issues) {
   return issues.map((iss) => {
     var _a3;
     (_a3 = iss).path ?? (_a3.path = []);
-    iss.path.unshift(path5);
+    iss.path.unshift(path6);
     return iss;
   });
 }
@@ -12515,16 +12515,16 @@ function flattenError(error62, mapper = (issue2) => issue2.message) {
 }
 function formatError(error62, mapper = (issue2) => issue2.message) {
   const fieldErrors = { _errors: [] };
-  const processError = (error63, path5 = []) => {
+  const processError = (error63, path6 = []) => {
     for (const issue2 of error63.issues) {
       if (issue2.code === "invalid_union" && issue2.errors.length) {
-        issue2.errors.map((issues) => processError({ issues }, [...path5, ...issue2.path]));
+        issue2.errors.map((issues) => processError({ issues }, [...path6, ...issue2.path]));
       } else if (issue2.code === "invalid_key") {
-        processError({ issues: issue2.issues }, [...path5, ...issue2.path]);
+        processError({ issues: issue2.issues }, [...path6, ...issue2.path]);
       } else if (issue2.code === "invalid_element") {
-        processError({ issues: issue2.issues }, [...path5, ...issue2.path]);
+        processError({ issues: issue2.issues }, [...path6, ...issue2.path]);
       } else {
-        const fullpath = [...path5, ...issue2.path];
+        const fullpath = [...path6, ...issue2.path];
         if (fullpath.length === 0) {
           fieldErrors._errors.push(mapper(issue2));
         } else {
@@ -12563,17 +12563,17 @@ function formatError(error62, mapper = (issue2) => issue2.message) {
 }
 function treeifyError(error62, mapper = (issue2) => issue2.message) {
   const result = { errors: [] };
-  const processError = (error63, path5 = []) => {
+  const processError = (error63, path6 = []) => {
     var _a3;
     for (const issue2 of error63.issues) {
       if (issue2.code === "invalid_union" && issue2.errors.length) {
-        issue2.errors.map((issues) => processError({ issues }, [...path5, ...issue2.path]));
+        issue2.errors.map((issues) => processError({ issues }, [...path6, ...issue2.path]));
       } else if (issue2.code === "invalid_key") {
-        processError({ issues: issue2.issues }, [...path5, ...issue2.path]);
+        processError({ issues: issue2.issues }, [...path6, ...issue2.path]);
       } else if (issue2.code === "invalid_element") {
-        processError({ issues: issue2.issues }, [...path5, ...issue2.path]);
+        processError({ issues: issue2.issues }, [...path6, ...issue2.path]);
       } else {
-        const fullpath = [...path5, ...issue2.path];
+        const fullpath = [...path6, ...issue2.path];
         if (fullpath.length === 0) {
           result.errors.push(mapper(issue2));
           continue;
@@ -12612,8 +12612,8 @@ function treeifyError(error62, mapper = (issue2) => issue2.message) {
 }
 function toDotPath(_path) {
   const segs = [];
-  const path5 = _path.map((seg) => typeof seg === "object" ? seg.key : seg);
-  for (const seg of path5) {
+  const path6 = _path.map((seg) => typeof seg === "object" ? seg.key : seg);
+  for (const seg of path6) {
     if (typeof seg === "number")
       segs.push(`[${seg}]`);
     else if (typeof seg === "symbol")
@@ -28164,11 +28164,11 @@ function normalizeObjectSchema(schema) {
   }
   return void 0;
 }
-function getDotPath(path5) {
-  if (path5.length === 0) {
+function getDotPath(path6) {
+  if (path6.length === 0) {
     return "object root";
   }
-  return path5.reduce((acc, seg, index) => {
+  return path6.reduce((acc, seg, index) => {
     if (index === 0) {
       return String(seg);
     }
@@ -30395,13 +30395,13 @@ function resolveRef(ref, ctx) {
   if (!ref.startsWith("#")) {
     throw new Error("External $ref is not supported, only local refs (#/...) are allowed");
   }
-  const path5 = ref.slice(1).split("/").filter(Boolean);
-  if (path5.length === 0) {
+  const path6 = ref.slice(1).split("/").filter(Boolean);
+  if (path6.length === 0) {
     return ctx.rootSchema;
   }
   const defsKey = ctx.version === "draft-2020-12" ? "$defs" : "definitions";
-  if (path5[0] === defsKey) {
-    const key = path5[1] === void 0 ? void 0 : decodeJSONPointerSegment(path5[1]);
+  if (path6[0] === defsKey) {
+    const key = path6[1] === void 0 ? void 0 : decodeJSONPointerSegment(path6[1]);
     if (!key || !ctx.defs[key]) {
       throw new Error(`Reference not found: ${ref}`);
     }
@@ -36974,11 +36974,19 @@ function computeStepCost(step, price, cacheWriteMode, cacheWriteTtl) {
 }
 
 // src/server/scanner.ts
-var import_node_fs2 = __toESM(require("node:fs"), 1);
+var import_node_fs4 = __toESM(require("node:fs"), 1);
 var import_node_os = __toESM(require("node:os"), 1);
+var import_node_path4 = __toESM(require("node:path"), 1);
+
+// src/server/archive.ts
+var import_node_fs2 = __toESM(require("node:fs"), 1);
 var import_node_path2 = __toESM(require("node:path"), 1);
-var transcriptCache = /* @__PURE__ */ new Map();
-var titleCache = /* @__PURE__ */ new Map();
+var ARCHIVE_FILENAME = "usage-archive.json";
+var archiveCache = /* @__PURE__ */ new Map();
+var tmpSeq = 0;
+function getArchivePath(dataDir) {
+  return import_node_path2.default.join(dataDir, ARCHIVE_FILENAME);
+}
 function safeStat(fp) {
   try {
     return import_node_fs2.default.statSync(fp);
@@ -36986,478 +36994,340 @@ function safeStat(fp) {
     return null;
   }
 }
-function cleanSnippet(raw) {
-  const cleaned = raw.replace(/<\/?USER_REQUEST>/gi, " ").replace(/\s+/g, " ").trim();
-  return cleaned.length > 80 ? `${cleaned.slice(0, 77)}...` : cleaned;
+function createEmptyArchive() {
+  return {
+    version: 1,
+    updatedAt: "",
+    conversations: {}
+  };
 }
-function parseTranscriptFile(filePath, conversationId, source) {
-  const st = safeStat(filePath);
-  if (!st || !st.isFile()) return null;
-  const cached2 = transcriptCache.get(filePath);
-  if (cached2 && cached2.mtimeMs === st.mtimeMs && cached2.size === st.size) {
-    return cached2;
+function sanitizeStep(raw) {
+  if (!raw || typeof raw !== "object") return null;
+  const r = raw;
+  const stepIndex = Number(r.stepIndex);
+  if (!Number.isFinite(stepIndex)) return null;
+  const createdAt = typeof r.createdAt === "string" ? r.createdAt : "";
+  const model = typeof r.model === "string" && r.model.trim() ? r.model.trim() : "unknown";
+  const inputTokens = Math.max(0, Number(r.inputTokens) || 0);
+  const outputTokens = Math.max(0, Number(r.outputTokens) || 0);
+  const cacheReadTokens = Math.max(0, Number(r.cacheReadTokens) || 0);
+  const exactRaw = r.cacheWriteTokensExact;
+  const cacheWriteTokensExact = typeof exactRaw === "number" && Number.isFinite(exactRaw) ? Math.max(0, exactRaw) : null;
+  const cacheWriteTokensEstimated = Math.max(0, Number(r.cacheWriteTokensEstimated) || 0);
+  return {
+    stepIndex,
+    createdAt,
+    model,
+    inputTokens,
+    outputTokens,
+    cacheReadTokens,
+    cacheWriteTokensExact,
+    cacheWriteTokensEstimated
+  };
+}
+function sanitizeTiming(raw) {
+  if (!raw || typeof raw !== "object") return null;
+  const r = raw;
+  const startMs = Number(r.startMs);
+  const firstTokenMs = Number(r.firstTokenMs);
+  const completedMs = Number(r.completedMs);
+  if (!Number.isFinite(startMs) || !Number.isFinite(firstTokenMs) || !Number.isFinite(completedMs) || firstTokenMs < startMs || completedMs < firstTokenMs) {
+    return null;
   }
-  let content;
+  return { startMs, firstTokenMs, completedMs };
+}
+function parseArchiveFile(rawText) {
+  let parsed;
   try {
-    content = import_node_fs2.default.readFileSync(filePath, "utf8");
+    parsed = JSON.parse(rawText);
   } catch {
     return null;
   }
-  const steps = [];
-  let lastKnownModel = "";
-  let firstUserMessage = "";
-  const fallbackIso = st.mtime.toISOString();
-  const lines = content.split(/\r?\n/);
-  for (const rawLine of lines) {
-    const line = rawLine.trim();
-    if (!line) continue;
-    let obj;
-    try {
-      obj = JSON.parse(line);
-    } catch {
-      continue;
+  if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) return null;
+  const obj = parsed;
+  const rawConvs = obj.conversations;
+  if (!rawConvs || typeof rawConvs !== "object" || Array.isArray(rawConvs)) return null;
+  const conversations = {};
+  for (const [key, val] of Object.entries(rawConvs)) {
+    if (!val || typeof val !== "object" || Array.isArray(val)) continue;
+    const c = val;
+    const source = c.source === "app" || c.source === "cli" ? c.source : null;
+    const id = typeof c.id === "string" && c.id.trim() ? c.id.trim() : "";
+    if (!source || !id) continue;
+    const steps = {};
+    if (c.steps && typeof c.steps === "object" && !Array.isArray(c.steps)) {
+      for (const [sk, sv] of Object.entries(c.steps)) {
+        const clean = sanitizeStep(sv);
+        if (clean) steps[sk] = clean;
+      }
     }
-    if (!firstUserMessage && obj.source === "USER" && typeof obj.content === "string") {
-      firstUserMessage = cleanSnippet(obj.content);
+    const timings = {};
+    if (c.timings && typeof c.timings === "object" && !Array.isArray(c.timings)) {
+      for (const [tk, tv] of Object.entries(c.timings)) {
+        const clean = sanitizeTiming(tv);
+        if (clean) timings[tk] = clean;
+      }
     }
-    if (typeof obj.model === "string" && obj.model.trim()) {
-      lastKnownModel = obj.model.trim();
-    }
-    const hasTokenField = obj.input_tokens != null || obj.output_tokens != null || obj.cache_read_tokens != null || obj.cache_write_tokens != null || obj.cache_creation_input_tokens != null || obj.cache_creation_tokens != null;
-    if (!hasTokenField) continue;
-    const inputTokens = Math.max(0, Number(obj.input_tokens) || 0);
-    const outputTokens = Math.max(0, Number(obj.output_tokens) || 0);
-    const cacheReadTokens = Math.max(0, Number(obj.cache_read_tokens) || 0);
-    const exactCwRaw = obj.cache_write_tokens ?? obj.cache_creation_input_tokens ?? obj.cache_creation_tokens;
-    const cacheWriteTokensExact = typeof exactCwRaw === "number" && Number.isFinite(exactCwRaw) ? Math.max(0, exactCwRaw) : null;
-    const model = typeof obj.model === "string" && obj.model.trim() ? obj.model.trim() : lastKnownModel || "unknown";
-    const createdAt = typeof obj.created_at === "string" && obj.created_at.trim() ? obj.created_at.trim() : fallbackIso;
-    const stepIndex = typeof obj.step_index === "number" && Number.isFinite(obj.step_index) ? obj.step_index : steps.length;
-    steps.push({
-      conversationId,
+    const canonicalKey2 = `${source}:${id}`;
+    conversations[canonicalKey2] = {
+      id,
       source,
-      stepIndex,
-      createdAt,
-      model,
-      inputTokens,
-      outputTokens,
-      cacheReadTokens,
-      cacheWriteTokensExact,
-      cacheWriteTokensEstimated: 0
-    });
+      title: typeof c.title === "string" ? c.title : "",
+      steps,
+      timings,
+      firstSeenAt: typeof c.firstSeenAt === "string" ? c.firstSeenAt : "",
+      lastUpdatedAt: typeof c.lastUpdatedAt === "string" ? c.lastUpdatedAt : ""
+    };
+    void key;
   }
-  for (let i = 0; i < steps.length - 1; i++) {
-    const cur = steps[i];
-    const next = steps[i + 1];
-    if (cur.cacheWriteTokensExact === null && next.cacheReadTokens > cur.cacheReadTokens) {
-      cur.cacheWriteTokensEstimated = Math.min(
-        cur.inputTokens,
-        next.cacheReadTokens - cur.cacheReadTokens
-      );
-    }
-  }
-  const entry = {
-    mtimeMs: st.mtimeMs,
-    size: st.size,
-    steps,
-    firstUserMessage
+  return {
+    version: 1,
+    updatedAt: typeof obj.updatedAt === "string" ? obj.updatedAt : "",
+    conversations
   };
-  transcriptCache.set(filePath, entry);
-  return entry;
 }
-var cachedSqlite;
-function getSqlite() {
-  if (cachedSqlite !== void 0) return cachedSqlite;
-  try {
-    const mod = require("node:sqlite");
-    cachedSqlite = mod && typeof mod.DatabaseSync === "function" ? mod : null;
-  } catch {
-    cachedSqlite = null;
+function loadArchive(dataDir) {
+  const fp = getArchivePath(dataDir);
+  const st = safeStat(fp);
+  if (!st || !st.isFile()) {
+    const empty = createEmptyArchive();
+    archiveCache.delete(fp);
+    return empty;
   }
-  return cachedSqlite;
-}
-function loadConversationTitles(dbPath) {
-  const sqlite = getSqlite();
-  if (!sqlite) return /* @__PURE__ */ new Map();
-  const dbStat = safeStat(dbPath);
-  if (!dbStat) return /* @__PURE__ */ new Map();
-  const walStat = safeStat(`${dbPath}-wal`);
-  const mtimeKey = `${dbStat.mtimeMs}:${dbStat.size}:${walStat?.mtimeMs ?? 0}:${walStat?.size ?? 0}`;
-  const cached2 = titleCache.get(dbPath);
+  const mtimeKey = `${st.mtimeMs}:${st.size}`;
+  const cached2 = archiveCache.get(fp);
   if (cached2 && cached2.mtimeKey === mtimeKey) {
-    return cached2.titles;
+    return cached2.archive;
   }
-  const titles = /* @__PURE__ */ new Map();
-  let db = null;
   try {
-    db = new sqlite.DatabaseSync(dbPath, { readOnly: true });
-    const rows = db.prepare("SELECT conversation_id, title FROM conversation_summaries").all();
-    for (const row of rows) {
-      const cid = typeof row.conversation_id === "string" ? row.conversation_id : "";
-      const title = typeof row.title === "string" ? row.title.trim() : "";
-      if (cid && title) {
-        titles.set(cid, title);
-      }
+    const raw = import_node_fs2.default.readFileSync(fp, "utf8");
+    const parsed = parseArchiveFile(raw);
+    if (parsed) {
+      archiveCache.set(fp, { mtimeKey, archive: parsed });
+      return parsed;
     }
-    titleCache.set(dbPath, { mtimeKey, titles });
+    const backup = `${fp}.corrupt.${Date.now()}.json`;
+    try {
+      import_node_fs2.default.copyFileSync(fp, backup);
+      console.error(`[token-monitor] Corrupted usage archive backed up to ${backup}`);
+    } catch {
+    }
   } catch (err) {
-    console.error(`[token-monitor] Read-only SQLite warning (${dbPath}):`, err);
-    if (cached2) return cached2.titles;
-  } finally {
-    try {
-      db?.close();
-    } catch {
-    }
+    console.error("[token-monitor] Failed to read usage archive:", err);
+    if (cached2) return cached2.archive;
   }
-  return titles;
+  return createEmptyArchive();
 }
-function getDefaultGeminiDir() {
-  return import_node_path2.default.join(import_node_os.default.homedir(), ".gemini");
-}
-function resolveTimeZone(requested) {
-  const candidates = [
-    requested,
-    Intl.DateTimeFormat().resolvedOptions().timeZone,
-    "UTC"
-  ];
-  for (const tz of candidates) {
-    if (!tz) continue;
+function saveArchive(dataDir, archive) {
+  const fp = getArchivePath(dataDir);
+  try {
+    import_node_fs2.default.mkdirSync(dataDir, { recursive: true });
+    tmpSeq += 1;
+    const tmp = `${fp}.${process.pid}.${tmpSeq}.tmp`;
+    import_node_fs2.default.writeFileSync(tmp, JSON.stringify(archive), "utf8");
     try {
-      new Intl.DateTimeFormat("en-CA", { timeZone: tz });
-      return tz;
+      import_node_fs2.default.renameSync(tmp, fp);
     } catch {
-    }
-  }
-  return "UTC";
-}
-function createDateFormatter(timeZone) {
-  const fmt = new Intl.DateTimeFormat("en-CA", {
-    timeZone,
-    year: "numeric",
-    month: "2-digit",
-    day: "2-digit"
-  });
-  const cache = /* @__PURE__ */ new Map();
-  return (iso) => {
-    const hit = cache.get(iso);
-    if (hit) return hit;
-    const ms = Date.parse(iso);
-    const out = Number.isFinite(ms) ? fmt.format(new Date(ms)) : iso.slice(0, 10);
-    cache.set(iso, out);
-    return out;
-  };
-}
-function scanLocalData(geminiDir) {
-  const roots = [
-    { source: "app", dir: import_node_path2.default.join(geminiDir, "antigravity") },
-    { source: "cli", dir: import_node_path2.default.join(geminiDir, "antigravity-cli") }
-  ];
-  const steps = [];
-  const titles = /* @__PURE__ */ new Map();
-  const fallbackTitles = /* @__PURE__ */ new Map();
-  for (const root of roots) {
-    const dbTitles = loadConversationTitles(import_node_path2.default.join(root.dir, "conversation_summaries.db"));
-    for (const [cid, title] of dbTitles) {
-      titles.set(`${root.source}:${cid}`, title);
-    }
-    const brainDir = import_node_path2.default.join(root.dir, "brain");
-    let entries;
-    try {
-      entries = import_node_fs2.default.readdirSync(brainDir, { withFileTypes: true });
-    } catch {
-      continue;
-    }
-    for (const entry of entries) {
-      if (!entry.isDirectory()) continue;
-      const convId = entry.name;
-      const transcriptPath = import_node_path2.default.join(
-        brainDir,
-        convId,
-        ".system_generated",
-        "logs",
-        "transcript.jsonl"
-      );
-      const parsed = parseTranscriptFile(transcriptPath, convId, root.source);
-      if (!parsed) continue;
-      if (parsed.firstUserMessage) {
-        fallbackTitles.set(`${root.source}:${convId}`, parsed.firstUserMessage);
-      }
-      for (const step of parsed.steps) {
-        steps.push(step);
+      import_node_fs2.default.copyFileSync(tmp, fp);
+      try {
+        import_node_fs2.default.unlinkSync(tmp);
+      } catch {
       }
     }
+    const st = safeStat(fp);
+    if (st) {
+      archiveCache.set(fp, { mtimeKey: `${st.mtimeMs}:${st.size}`, archive });
+    }
+    return true;
+  } catch (err) {
+    console.error("[token-monitor] Failed to persist usage archive:", err);
+    return false;
   }
-  return { steps, titles, fallbackTitles };
 }
-function getPricingConfig(geminiDir, dataDir) {
-  const overrides = loadOverrides(dataDir);
-  const models = getMergedPricingList(overrides);
-  const { steps } = scanLocalData(geminiDir);
-  const unpricedSet = /* @__PURE__ */ new Set();
-  for (const s of steps) {
-    if (!resolveModelPrice(s.model, overrides)) {
-      unpricedSet.add(s.model);
-    }
-  }
-  return {
-    models,
-    unpricedObserved: Array.from(unpricedSet).sort()
-  };
+function stepEquals(a, b) {
+  if (!a) return false;
+  return a.stepIndex === b.stepIndex && a.createdAt === b.createdAt && a.model === b.model && a.inputTokens === b.inputTokens && a.outputTokens === b.outputTokens && a.cacheReadTokens === b.cacheReadTokens && a.cacheWriteTokensExact === b.cacheWriteTokensExact && a.cacheWriteTokensEstimated === b.cacheWriteTokensEstimated;
 }
-function aggregateUsage(geminiDir, dataDir, params = {}) {
-  const sourceFilter = params.source === "app" || params.source === "cli" ? params.source : "all";
-  const cacheWriteMode = params.cacheWriteMode === "estimated" ? "estimated" : "exact";
-  const cacheWriteTtl = params.cacheWriteTtl === "1h" ? "1h" : "5m";
-  const timeZone = resolveTimeZone(params.timeZone);
-  const toLocalDate = createDateFormatter(timeZone);
-  const startDate = params.startDate && /^\d{4}-\d{2}-\d{2}$/.test(params.startDate) ? params.startDate : null;
-  const endDate = params.endDate && /^\d{4}-\d{2}-\d{2}$/.test(params.endDate) ? params.endDate : null;
-  const modelFilter = params.modelFilter && params.modelFilter.trim() && params.modelFilter !== "all" ? params.modelFilter.trim() : null;
-  const { steps, titles, fallbackTitles } = scanLocalData(geminiDir);
-  const overrides = loadOverrides(dataDir);
-  let minDate = null;
-  let maxDate = null;
-  const availableModelSet = /* @__PURE__ */ new Set();
-  for (const step of steps) {
-    if (sourceFilter !== "all" && step.source !== sourceFilter) continue;
-    const d = toLocalDate(step.createdAt);
-    if (!minDate || d < minDate) minDate = d;
-    if (!maxDate || d > maxDate) maxDate = d;
-    if (startDate && d < startDate) continue;
-    if (endDate && d > endDate) continue;
-    availableModelSet.add(step.model);
-  }
-  let requests = 0;
-  let inputTokens = 0;
-  let billableInputTokens = 0;
-  let outputTokens = 0;
-  let cacheReadTokens = 0;
-  let cacheWriteTokens = 0;
-  let cacheWriteIsEstimated = false;
-  let inputCostUsd = 0;
-  let outputCostUsd = 0;
-  let cacheReadCostUsd = 0;
-  let cacheWriteCostUsd = 0;
-  let totalCostUsd = 0;
-  let cacheSavingsUsd = 0;
-  const unpricedModels = /* @__PURE__ */ new Set();
-  const dailyMap = /* @__PURE__ */ new Map();
-  const modelMap = /* @__PURE__ */ new Map();
-  const convMap = /* @__PURE__ */ new Map();
-  for (const step of steps) {
-    if (sourceFilter !== "all" && step.source !== sourceFilter) continue;
-    const date5 = toLocalDate(step.createdAt);
-    if (startDate && date5 < startDate) continue;
-    if (endDate && date5 > endDate) continue;
-    if (modelFilter && step.model !== modelFilter && normalizeModelKey(step.model) !== modelFilter) {
-      continue;
-    }
-    const price = resolveModelPrice(step.model, overrides);
-    const cost = computeStepCost(step, price, cacheWriteMode, cacheWriteTtl);
-    if (!cost.isPriced) {
-      unpricedModels.add(step.model);
-    }
-    if (cost.cacheWriteIsEstimated) {
-      cacheWriteIsEstimated = true;
-    }
-    requests += 1;
-    inputTokens += step.inputTokens;
-    billableInputTokens += cost.billableInputTokens;
-    outputTokens += step.outputTokens;
-    cacheReadTokens += step.cacheReadTokens;
-    cacheWriteTokens += cost.cacheWriteTokens;
-    inputCostUsd += cost.inputCostUsd;
-    outputCostUsd += cost.outputCostUsd;
-    cacheReadCostUsd += cost.cacheReadCostUsd;
-    cacheWriteCostUsd += cost.cacheWriteCostUsd;
-    totalCostUsd += cost.totalCostUsd;
-    cacheSavingsUsd += cost.cacheSavingsUsd;
-    const stepTotalTokens = step.inputTokens + step.cacheReadTokens + step.outputTokens;
-    let daily2 = dailyMap.get(date5);
-    if (!daily2) {
-      daily2 = {
-        date: date5,
-        requests: 0,
-        inputTokens: 0,
-        outputTokens: 0,
-        cacheReadTokens: 0,
-        cacheWriteTokens: 0,
-        totalTokens: 0,
-        inputCostUsd: 0,
-        outputCostUsd: 0,
-        cacheReadCostUsd: 0,
-        cacheWriteCostUsd: 0,
-        totalCostUsd: 0
-      };
-      dailyMap.set(date5, daily2);
-    }
-    daily2.requests += 1;
-    daily2.inputTokens += cost.billableInputTokens;
-    daily2.outputTokens += step.outputTokens;
-    daily2.cacheReadTokens += step.cacheReadTokens;
-    daily2.cacheWriteTokens += cost.cacheWriteTokens;
-    daily2.totalTokens += stepTotalTokens;
-    daily2.inputCostUsd += cost.inputCostUsd;
-    daily2.outputCostUsd += cost.outputCostUsd;
-    daily2.cacheReadCostUsd += cost.cacheReadCostUsd;
-    daily2.cacheWriteCostUsd += cost.cacheWriteCostUsd;
-    daily2.totalCostUsd += cost.totalCostUsd;
-    let mod = modelMap.get(step.model);
-    if (!mod) {
-      const pricingKey = price?.key ?? normalizeModelKey(step.model);
-      const inferredProvider = step.model.toLowerCase().includes("claude") ? "Anthropic" : step.model.toLowerCase().includes("gemini") ? "Google" : "Other";
-      mod = {
-        model: step.model,
-        displayName: price?.displayName ?? step.model,
-        provider: price?.provider ?? inferredProvider,
-        pricingKey,
-        isPriced: cost.isPriced,
-        requests: 0,
-        inputTokens: 0,
-        billableInputTokens: 0,
-        outputTokens: 0,
-        cacheReadTokens: 0,
-        cacheWriteTokens: 0,
-        totalTokens: 0,
-        inputCostUsd: 0,
-        outputCostUsd: 0,
-        cacheReadCostUsd: 0,
-        cacheWriteCostUsd: 0,
-        totalCostUsd: 0,
-        costShare: 0
-      };
-      modelMap.set(step.model, mod);
-    }
-    mod.requests += 1;
-    mod.inputTokens += step.inputTokens;
-    mod.billableInputTokens += cost.billableInputTokens;
-    mod.outputTokens += step.outputTokens;
-    mod.cacheReadTokens += step.cacheReadTokens;
-    mod.cacheWriteTokens += cost.cacheWriteTokens;
-    mod.totalTokens += stepTotalTokens;
-    mod.inputCostUsd += cost.inputCostUsd;
-    mod.outputCostUsd += cost.outputCostUsd;
-    mod.cacheReadCostUsd += cost.cacheReadCostUsd;
-    mod.cacheWriteCostUsd += cost.cacheWriteCostUsd;
-    mod.totalCostUsd += cost.totalCostUsd;
+function timingEquals(a, b) {
+  if (!a) return false;
+  return a.startMs === b.startMs && a.firstTokenMs === b.firstTokenMs && a.completedMs === b.completedMs;
+}
+function syncAndMergeArchive(dataDir, liveData, liveTimings, includeArchived) {
+  const archive = loadArchive(dataDir);
+  const nowIso = (/* @__PURE__ */ new Date()).toISOString();
+  const liveStepsByConv = /* @__PURE__ */ new Map();
+  for (const step of liveData.steps) {
     const convKey = `${step.source}:${step.conversationId}`;
-    let conv = convMap.get(convKey);
-    if (!conv) {
-      const title = titles.get(convKey) || fallbackTitles.get(convKey) || `\u4F1A\u8BDD ${step.conversationId.slice(0, 8)}`;
-      conv = {
-        id: step.conversationId,
-        title,
-        source: step.source,
-        primaryModel: step.model,
-        firstTimestamp: step.createdAt,
-        lastTimestamp: step.createdAt,
-        date: date5,
-        requests: 0,
-        inputTokens: 0,
-        outputTokens: 0,
-        cacheReadTokens: 0,
-        cacheWriteTokens: 0,
-        totalTokens: 0,
-        totalCostUsd: 0,
-        modelCounts: /* @__PURE__ */ new Map()
-      };
-      convMap.set(convKey, conv);
+    let list = liveStepsByConv.get(convKey);
+    if (!list) {
+      list = [];
+      liveStepsByConv.set(convKey, list);
     }
-    conv.requests += 1;
-    conv.inputTokens += cost.billableInputTokens;
-    conv.outputTokens += step.outputTokens;
-    conv.cacheReadTokens += step.cacheReadTokens;
-    conv.cacheWriteTokens += cost.cacheWriteTokens;
-    conv.totalTokens += stepTotalTokens;
-    conv.totalCostUsd += cost.totalCostUsd;
-    if (step.createdAt < conv.firstTimestamp) conv.firstTimestamp = step.createdAt;
-    if (step.createdAt >= conv.lastTimestamp) {
-      conv.lastTimestamp = step.createdAt;
-      conv.date = date5;
-    }
-    conv.modelCounts.set(step.model, (conv.modelCounts.get(step.model) ?? 0) + 1);
+    list.push(step);
   }
-  let appConversations = 0;
-  let cliConversations = 0;
-  const allConvs = [];
-  for (const conv of convMap.values()) {
-    if (conv.source === "app") appConversations += 1;
-    else cliConversations += 1;
-    let topModel = conv.primaryModel;
-    let topCount = -1;
-    for (const [m, c] of conv.modelCounts) {
-      if (c > topCount) {
-        topModel = m;
-        topCount = c;
+  let dirty = false;
+  for (const [convKey, convSteps] of liveStepsByConv) {
+    const first = convSteps[0];
+    const dbTitle = liveData.titles.get(convKey) || "";
+    const fbTitle = liveData.fallbackTitles.get(convKey) || "";
+    let conv = archive.conversations[convKey];
+    let convChanged = false;
+    if (!conv) {
+      conv = {
+        id: first.conversationId,
+        source: first.source,
+        title: dbTitle || fbTitle,
+        steps: {},
+        timings: {},
+        firstSeenAt: nowIso,
+        lastUpdatedAt: nowIso
+      };
+      archive.conversations[convKey] = conv;
+      convChanged = true;
+      dirty = true;
+    } else if (dbTitle && conv.title !== dbTitle) {
+      conv.title = dbTitle;
+      convChanged = true;
+      dirty = true;
+    } else if (!conv.title && fbTitle) {
+      conv.title = fbTitle;
+      convChanged = true;
+      dirty = true;
+    }
+    for (const step of convSteps) {
+      const sk = String(step.stepIndex);
+      if (!stepEquals(conv.steps[sk], step)) {
+        conv.steps[sk] = {
+          stepIndex: step.stepIndex,
+          createdAt: step.createdAt,
+          model: step.model,
+          inputTokens: step.inputTokens,
+          outputTokens: step.outputTokens,
+          cacheReadTokens: step.cacheReadTokens,
+          cacheWriteTokensExact: step.cacheWriteTokensExact,
+          cacheWriteTokensEstimated: step.cacheWriteTokensEstimated
+        };
+        convChanged = true;
+        dirty = true;
+      }
+      const liveT = liveTimings.get(`${convKey}:${step.stepIndex}`);
+      if (liveT && !timingEquals(conv.timings[sk], liveT)) {
+        conv.timings[sk] = {
+          startMs: liveT.startMs,
+          firstTokenMs: liveT.firstTokenMs,
+          completedMs: liveT.completedMs
+        };
+        convChanged = true;
+        dirty = true;
       }
     }
-    allConvs.push({
-      id: conv.id,
-      title: conv.title,
-      source: conv.source,
-      primaryModel: topModel,
-      firstTimestamp: conv.firstTimestamp,
-      lastTimestamp: conv.lastTimestamp,
-      date: conv.date,
-      requests: conv.requests,
-      inputTokens: conv.inputTokens,
-      outputTokens: conv.outputTokens,
-      cacheReadTokens: conv.cacheReadTokens,
-      cacheWriteTokens: conv.cacheWriteTokens,
-      totalTokens: conv.totalTokens,
-      totalCostUsd: conv.totalCostUsd
-    });
+    if (convChanged) {
+      conv.lastUpdatedAt = nowIso;
+    }
   }
-  allConvs.sort((a, b) => b.lastTimestamp.localeCompare(a.lastTimestamp));
-  const daily = Array.from(dailyMap.values()).sort(
-    (a, b) => a.date.localeCompare(b.date)
-  );
-  const byModel = Array.from(modelMap.values()).map((m) => ({
-    ...m,
-    costShare: totalCostUsd > 0 ? m.totalCostUsd / totalCostUsd : 0
-  })).sort((a, b) => b.totalCostUsd - a.totalCostUsd || b.totalTokens - a.totalTokens);
-  const totalInputAll = inputTokens + cacheReadTokens;
-  const totalTokens = inputTokens + cacheReadTokens + outputTokens;
-  const cacheHitRate = totalInputAll > 0 ? cacheReadTokens / totalInputAll : 0;
+  for (const [convKey, conv] of Object.entries(archive.conversations)) {
+    if (liveStepsByConv.has(convKey)) continue;
+    const dbTitle = liveData.titles.get(convKey);
+    if (dbTitle && !conv.title) {
+      conv.title = dbTitle;
+      conv.lastUpdatedAt = nowIso;
+      dirty = true;
+    }
+  }
+  if (dirty) {
+    archive.updatedAt = nowIso;
+    saveArchive(dataDir, archive);
+  }
+  const liveConvKeys = new Set(liveStepsByConv.keys());
+  const mergedSteps = [...liveData.steps];
+  const mergedTitles = new Map(liveData.titles);
+  const mergedFallbackTitles = new Map(liveData.fallbackTitles);
+  const mergedTimings = new Map(liveTimings);
+  for (const convKey of liveConvKeys) {
+    const archivedConv = archive.conversations[convKey];
+    if (!archivedConv) continue;
+    for (const [sk, t] of Object.entries(archivedConv.timings)) {
+      const fullKey = `${convKey}:${sk}`;
+      if (!mergedTimings.has(fullKey)) {
+        mergedTimings.set(fullKey, t);
+      }
+    }
+  }
+  let totalArchivedConversations = 0;
+  let deletedArchivedConversations = 0;
+  for (const [convKey, conv] of Object.entries(archive.conversations)) {
+    const stepValues = Object.values(conv.steps);
+    if (stepValues.length === 0) continue;
+    totalArchivedConversations += 1;
+    if (liveConvKeys.has(convKey)) continue;
+    deletedArchivedConversations += 1;
+    if (!includeArchived) continue;
+    if (conv.title && !mergedTitles.has(convKey)) {
+      mergedTitles.set(convKey, conv.title);
+    }
+    stepValues.sort((a, b) => a.stepIndex - b.stepIndex);
+    for (const s of stepValues) {
+      mergedSteps.push({
+        conversationId: conv.id,
+        source: conv.source,
+        stepIndex: s.stepIndex,
+        createdAt: s.createdAt,
+        model: s.model,
+        inputTokens: s.inputTokens,
+        outputTokens: s.outputTokens,
+        cacheReadTokens: s.cacheReadTokens,
+        cacheWriteTokensExact: s.cacheWriteTokensExact,
+        cacheWriteTokensEstimated: s.cacheWriteTokensEstimated
+      });
+    }
+    for (const [sk, t] of Object.entries(conv.timings)) {
+      mergedTimings.set(`${convKey}:${sk}`, t);
+    }
+  }
   return {
-    generatedAt: (/* @__PURE__ */ new Date()).toISOString(),
-    timeZone,
-    filters: {
-      startDate,
-      endDate,
-      source: sourceFilter,
-      cacheWriteMode,
-      cacheWriteTtl,
-      modelFilter
-    },
-    availableDateRange: { minDate, maxDate },
-    availableModels: Array.from(availableModelSet).sort(),
-    totals: {
-      requests,
-      conversations: allConvs.length,
-      appConversations,
-      cliConversations,
-      inputTokens,
-      billableInputTokens,
-      outputTokens,
-      cacheReadTokens,
-      cacheWriteTokens,
-      cacheWriteIsEstimated,
-      totalTokens,
-      cacheHitRate,
-      inputCostUsd,
-      outputCostUsd,
-      cacheReadCostUsd,
-      cacheWriteCostUsd,
-      totalCostUsd,
-      cacheSavingsUsd,
-      unpricedModels: Array.from(unpricedModels).sort()
-    },
-    daily,
-    byModel,
-    conversations: allConvs.slice(0, 120),
-    totalConversationCount: allConvs.length
+    steps: mergedSteps,
+    titles: mergedTitles,
+    fallbackTitles: mergedFallbackTitles,
+    timings: mergedTimings,
+    liveConvKeys,
+    archiveInfo: {
+      totalArchivedConversations,
+      deletedArchivedConversations,
+      lastSyncedAt: archive.updatedAt || null
+    }
   };
+}
+function deleteArchivedConversations(dataDir, liveConvKeys, options) {
+  const archive = loadArchive(dataDir);
+  let deletedCount = 0;
+  if (options.clearAllDeleted) {
+    for (const convKey of Object.keys(archive.conversations)) {
+      if (!liveConvKeys.has(convKey)) {
+        delete archive.conversations[convKey];
+        deletedCount += 1;
+      }
+    }
+  } else if (Array.isArray(options.conversationKeys)) {
+    for (const rawKey of options.conversationKeys) {
+      const key = rawKey.trim();
+      if (!key) continue;
+      if (!liveConvKeys.has(key) && archive.conversations[key]) {
+        delete archive.conversations[key];
+        deletedCount += 1;
+      }
+    }
+  }
+  if (deletedCount > 0) {
+    archive.updatedAt = (/* @__PURE__ */ new Date()).toISOString();
+    saveArchive(dataDir, archive);
+  }
+  let remainingDeletedCount = 0;
+  for (const [convKey, conv] of Object.entries(archive.conversations)) {
+    if (!liveConvKeys.has(convKey) && Object.keys(conv.steps).length > 0) {
+      remainingDeletedCount += 1;
+    }
+  }
+  return { deletedCount, remainingDeletedCount };
 }
 
 // src/server/timing.ts
@@ -37632,6 +37502,519 @@ function scanAllTimings(geminiDir) {
   return { available: true, map: map2 };
 }
 
+// src/server/scanner.ts
+var transcriptCache = /* @__PURE__ */ new Map();
+var titleCache = /* @__PURE__ */ new Map();
+function safeStat3(fp) {
+  try {
+    return import_node_fs4.default.statSync(fp);
+  } catch {
+    return null;
+  }
+}
+function cleanSnippet(raw) {
+  const cleaned = raw.replace(/<\/?USER_REQUEST>/gi, " ").replace(/\s+/g, " ").trim();
+  return cleaned.length > 80 ? `${cleaned.slice(0, 77)}...` : cleaned;
+}
+function parseTranscriptFile(filePath, conversationId, source) {
+  const st = safeStat3(filePath);
+  if (!st || !st.isFile()) return null;
+  const cached2 = transcriptCache.get(filePath);
+  if (cached2 && cached2.mtimeMs === st.mtimeMs && cached2.size === st.size) {
+    return cached2;
+  }
+  let content;
+  try {
+    content = import_node_fs4.default.readFileSync(filePath, "utf8");
+  } catch {
+    return null;
+  }
+  const steps = [];
+  let lastKnownModel = "";
+  let firstUserMessage = "";
+  const fallbackIso = st.mtime.toISOString();
+  const lines = content.split(/\r?\n/);
+  for (const rawLine of lines) {
+    const line = rawLine.trim();
+    if (!line) continue;
+    let obj;
+    try {
+      obj = JSON.parse(line);
+    } catch {
+      continue;
+    }
+    if (!firstUserMessage && obj.source === "USER" && typeof obj.content === "string") {
+      firstUserMessage = cleanSnippet(obj.content);
+    }
+    if (typeof obj.model === "string" && obj.model.trim()) {
+      lastKnownModel = obj.model.trim();
+    }
+    const hasTokenField = obj.input_tokens != null || obj.output_tokens != null || obj.cache_read_tokens != null || obj.cache_write_tokens != null || obj.cache_creation_input_tokens != null || obj.cache_creation_tokens != null;
+    if (!hasTokenField) continue;
+    const inputTokens = Math.max(0, Number(obj.input_tokens) || 0);
+    const outputTokens = Math.max(0, Number(obj.output_tokens) || 0);
+    const cacheReadTokens = Math.max(0, Number(obj.cache_read_tokens) || 0);
+    const exactCwRaw = obj.cache_write_tokens ?? obj.cache_creation_input_tokens ?? obj.cache_creation_tokens;
+    const cacheWriteTokensExact = typeof exactCwRaw === "number" && Number.isFinite(exactCwRaw) ? Math.max(0, exactCwRaw) : null;
+    const model = typeof obj.model === "string" && obj.model.trim() ? obj.model.trim() : lastKnownModel || "unknown";
+    const createdAt = typeof obj.created_at === "string" && obj.created_at.trim() ? obj.created_at.trim() : fallbackIso;
+    const stepIndex = typeof obj.step_index === "number" && Number.isFinite(obj.step_index) ? obj.step_index : steps.length;
+    steps.push({
+      conversationId,
+      source,
+      stepIndex,
+      createdAt,
+      model,
+      inputTokens,
+      outputTokens,
+      cacheReadTokens,
+      cacheWriteTokensExact,
+      cacheWriteTokensEstimated: 0
+    });
+  }
+  for (let i = 0; i < steps.length - 1; i++) {
+    const cur = steps[i];
+    const next = steps[i + 1];
+    if (cur.cacheWriteTokensExact === null && next.cacheReadTokens > cur.cacheReadTokens) {
+      cur.cacheWriteTokensEstimated = Math.min(
+        cur.inputTokens,
+        next.cacheReadTokens - cur.cacheReadTokens
+      );
+    }
+  }
+  const entry = {
+    mtimeMs: st.mtimeMs,
+    size: st.size,
+    steps,
+    firstUserMessage
+  };
+  transcriptCache.set(filePath, entry);
+  return entry;
+}
+var cachedSqlite;
+function getSqlite() {
+  if (cachedSqlite !== void 0) return cachedSqlite;
+  try {
+    const mod = require("node:sqlite");
+    cachedSqlite = mod && typeof mod.DatabaseSync === "function" ? mod : null;
+  } catch {
+    cachedSqlite = null;
+  }
+  return cachedSqlite;
+}
+function loadConversationTitles(dbPath) {
+  const sqlite = getSqlite();
+  if (!sqlite) return /* @__PURE__ */ new Map();
+  const dbStat = safeStat3(dbPath);
+  if (!dbStat) return /* @__PURE__ */ new Map();
+  const walStat = safeStat3(`${dbPath}-wal`);
+  const mtimeKey = `${dbStat.mtimeMs}:${dbStat.size}:${walStat?.mtimeMs ?? 0}:${walStat?.size ?? 0}`;
+  const cached2 = titleCache.get(dbPath);
+  if (cached2 && cached2.mtimeKey === mtimeKey) {
+    return cached2.titles;
+  }
+  const titles = /* @__PURE__ */ new Map();
+  let db = null;
+  try {
+    db = new sqlite.DatabaseSync(dbPath, { readOnly: true });
+    const rows = db.prepare("SELECT conversation_id, title FROM conversation_summaries").all();
+    for (const row of rows) {
+      const cid = typeof row.conversation_id === "string" ? row.conversation_id : "";
+      const title = typeof row.title === "string" ? row.title.trim() : "";
+      if (cid && title) {
+        titles.set(cid, title);
+      }
+    }
+    titleCache.set(dbPath, { mtimeKey, titles });
+  } catch (err) {
+    console.error(`[token-monitor] Read-only SQLite warning (${dbPath}):`, err);
+    if (cached2) return cached2.titles;
+  } finally {
+    try {
+      db?.close();
+    } catch {
+    }
+  }
+  return titles;
+}
+function getDefaultGeminiDir() {
+  return import_node_path4.default.join(import_node_os.default.homedir(), ".gemini");
+}
+function resolveTimeZone(requested) {
+  const candidates = [
+    requested,
+    Intl.DateTimeFormat().resolvedOptions().timeZone,
+    "UTC"
+  ];
+  for (const tz of candidates) {
+    if (!tz) continue;
+    try {
+      new Intl.DateTimeFormat("en-CA", { timeZone: tz });
+      return tz;
+    } catch {
+    }
+  }
+  return "UTC";
+}
+function createDateFormatter(timeZone) {
+  const fmt = new Intl.DateTimeFormat("en-CA", {
+    timeZone,
+    year: "numeric",
+    month: "2-digit",
+    day: "2-digit"
+  });
+  const cache = /* @__PURE__ */ new Map();
+  return (iso) => {
+    const hit = cache.get(iso);
+    if (hit) return hit;
+    const ms = Date.parse(iso);
+    const out = Number.isFinite(ms) ? fmt.format(new Date(ms)) : iso.slice(0, 10);
+    cache.set(iso, out);
+    return out;
+  };
+}
+function scanLocalData(geminiDir) {
+  const roots = [
+    { source: "app", dir: import_node_path4.default.join(geminiDir, "antigravity") },
+    { source: "cli", dir: import_node_path4.default.join(geminiDir, "antigravity-cli") }
+  ];
+  const steps = [];
+  const titles = /* @__PURE__ */ new Map();
+  const fallbackTitles = /* @__PURE__ */ new Map();
+  for (const root of roots) {
+    const dbTitles = loadConversationTitles(import_node_path4.default.join(root.dir, "conversation_summaries.db"));
+    for (const [cid, title] of dbTitles) {
+      titles.set(`${root.source}:${cid}`, title);
+    }
+    const brainDir = import_node_path4.default.join(root.dir, "brain");
+    let entries;
+    try {
+      entries = import_node_fs4.default.readdirSync(brainDir, { withFileTypes: true });
+    } catch {
+      continue;
+    }
+    for (const entry of entries) {
+      if (!entry.isDirectory()) continue;
+      const convId = entry.name;
+      const transcriptPath = import_node_path4.default.join(
+        brainDir,
+        convId,
+        ".system_generated",
+        "logs",
+        "transcript.jsonl"
+      );
+      const parsed = parseTranscriptFile(transcriptPath, convId, root.source);
+      if (!parsed) continue;
+      if (parsed.firstUserMessage) {
+        fallbackTitles.set(`${root.source}:${convId}`, parsed.firstUserMessage);
+      }
+      for (const step of parsed.steps) {
+        steps.push(step);
+      }
+    }
+  }
+  return { steps, titles, fallbackTitles };
+}
+function loadMergedDataset(geminiDir, dataDir, includeArchived = true) {
+  const liveData = scanLocalData(geminiDir);
+  const { available: timingAvailable, map: liveTimings } = scanAllTimings(geminiDir);
+  const merged = syncAndMergeArchive(dataDir, liveData, liveTimings, includeArchived);
+  return { ...merged, timingAvailable };
+}
+function syncArchiveNow(geminiDir, dataDir) {
+  loadMergedDataset(geminiDir, dataDir, true);
+}
+function purgeArchivedConversations(geminiDir, dataDir, options) {
+  const liveData = scanLocalData(geminiDir);
+  const liveConvKeys = /* @__PURE__ */ new Set();
+  for (const step of liveData.steps) {
+    liveConvKeys.add(`${step.source}:${step.conversationId}`);
+  }
+  return deleteArchivedConversations(dataDir, liveConvKeys, options);
+}
+function getPricingConfig(geminiDir, dataDir) {
+  const overrides = loadOverrides(dataDir);
+  const models = getMergedPricingList(overrides);
+  const { steps } = loadMergedDataset(geminiDir, dataDir, true);
+  const unpricedSet = /* @__PURE__ */ new Set();
+  for (const s of steps) {
+    if (!resolveModelPrice(s.model, overrides)) {
+      unpricedSet.add(s.model);
+    }
+  }
+  return {
+    models,
+    unpricedObserved: Array.from(unpricedSet).sort()
+  };
+}
+function aggregateUsage(geminiDir, dataDir, params = {}) {
+  const sourceFilter = params.source === "app" || params.source === "cli" ? params.source : "all";
+  const cacheWriteMode = params.cacheWriteMode === "estimated" ? "estimated" : "exact";
+  const cacheWriteTtl = params.cacheWriteTtl === "1h" ? "1h" : "5m";
+  const includeArchived = params.includeArchived !== false;
+  const timeZone = resolveTimeZone(params.timeZone);
+  const toLocalDate = createDateFormatter(timeZone);
+  const startDate = params.startDate && /^\d{4}-\d{2}-\d{2}$/.test(params.startDate) ? params.startDate : null;
+  const endDate = params.endDate && /^\d{4}-\d{2}-\d{2}$/.test(params.endDate) ? params.endDate : null;
+  const modelFilter = params.modelFilter && params.modelFilter.trim() && params.modelFilter !== "all" ? params.modelFilter.trim() : null;
+  const { steps, titles, fallbackTitles, liveConvKeys, archiveInfo } = loadMergedDataset(
+    geminiDir,
+    dataDir,
+    includeArchived
+  );
+  const overrides = loadOverrides(dataDir);
+  let minDate = null;
+  let maxDate = null;
+  const availableModelSet = /* @__PURE__ */ new Set();
+  for (const step of steps) {
+    if (sourceFilter !== "all" && step.source !== sourceFilter) continue;
+    const d = toLocalDate(step.createdAt);
+    if (!minDate || d < minDate) minDate = d;
+    if (!maxDate || d > maxDate) maxDate = d;
+    if (startDate && d < startDate) continue;
+    if (endDate && d > endDate) continue;
+    availableModelSet.add(step.model);
+  }
+  let requests = 0;
+  let inputTokens = 0;
+  let billableInputTokens = 0;
+  let outputTokens = 0;
+  let cacheReadTokens = 0;
+  let cacheWriteTokens = 0;
+  let cacheWriteIsEstimated = false;
+  let inputCostUsd = 0;
+  let outputCostUsd = 0;
+  let cacheReadCostUsd = 0;
+  let cacheWriteCostUsd = 0;
+  let totalCostUsd = 0;
+  let cacheSavingsUsd = 0;
+  const unpricedModels = /* @__PURE__ */ new Set();
+  const dailyMap = /* @__PURE__ */ new Map();
+  const modelMap = /* @__PURE__ */ new Map();
+  const convMap = /* @__PURE__ */ new Map();
+  for (const step of steps) {
+    if (sourceFilter !== "all" && step.source !== sourceFilter) continue;
+    const date5 = toLocalDate(step.createdAt);
+    if (startDate && date5 < startDate) continue;
+    if (endDate && date5 > endDate) continue;
+    if (modelFilter && step.model !== modelFilter && normalizeModelKey(step.model) !== modelFilter) {
+      continue;
+    }
+    const price = resolveModelPrice(step.model, overrides);
+    const cost = computeStepCost(step, price, cacheWriteMode, cacheWriteTtl);
+    if (!cost.isPriced) {
+      unpricedModels.add(step.model);
+    }
+    if (cost.cacheWriteIsEstimated) {
+      cacheWriteIsEstimated = true;
+    }
+    requests += 1;
+    inputTokens += step.inputTokens;
+    billableInputTokens += cost.billableInputTokens;
+    outputTokens += step.outputTokens;
+    cacheReadTokens += step.cacheReadTokens;
+    cacheWriteTokens += cost.cacheWriteTokens;
+    inputCostUsd += cost.inputCostUsd;
+    outputCostUsd += cost.outputCostUsd;
+    cacheReadCostUsd += cost.cacheReadCostUsd;
+    cacheWriteCostUsd += cost.cacheWriteCostUsd;
+    totalCostUsd += cost.totalCostUsd;
+    cacheSavingsUsd += cost.cacheSavingsUsd;
+    const stepTotalTokens = step.inputTokens + step.cacheReadTokens + step.outputTokens;
+    let daily2 = dailyMap.get(date5);
+    if (!daily2) {
+      daily2 = {
+        date: date5,
+        requests: 0,
+        inputTokens: 0,
+        outputTokens: 0,
+        cacheReadTokens: 0,
+        cacheWriteTokens: 0,
+        totalTokens: 0,
+        inputCostUsd: 0,
+        outputCostUsd: 0,
+        cacheReadCostUsd: 0,
+        cacheWriteCostUsd: 0,
+        totalCostUsd: 0
+      };
+      dailyMap.set(date5, daily2);
+    }
+    daily2.requests += 1;
+    daily2.inputTokens += cost.billableInputTokens;
+    daily2.outputTokens += step.outputTokens;
+    daily2.cacheReadTokens += step.cacheReadTokens;
+    daily2.cacheWriteTokens += cost.cacheWriteTokens;
+    daily2.totalTokens += stepTotalTokens;
+    daily2.inputCostUsd += cost.inputCostUsd;
+    daily2.outputCostUsd += cost.outputCostUsd;
+    daily2.cacheReadCostUsd += cost.cacheReadCostUsd;
+    daily2.cacheWriteCostUsd += cost.cacheWriteCostUsd;
+    daily2.totalCostUsd += cost.totalCostUsd;
+    let mod = modelMap.get(step.model);
+    if (!mod) {
+      const pricingKey = price?.key ?? normalizeModelKey(step.model);
+      const inferredProvider = step.model.toLowerCase().includes("claude") ? "Anthropic" : step.model.toLowerCase().includes("gemini") ? "Google" : "Other";
+      mod = {
+        model: step.model,
+        displayName: price?.displayName ?? step.model,
+        provider: price?.provider ?? inferredProvider,
+        pricingKey,
+        isPriced: cost.isPriced,
+        requests: 0,
+        inputTokens: 0,
+        billableInputTokens: 0,
+        outputTokens: 0,
+        cacheReadTokens: 0,
+        cacheWriteTokens: 0,
+        totalTokens: 0,
+        inputCostUsd: 0,
+        outputCostUsd: 0,
+        cacheReadCostUsd: 0,
+        cacheWriteCostUsd: 0,
+        totalCostUsd: 0,
+        costShare: 0
+      };
+      modelMap.set(step.model, mod);
+    }
+    mod.requests += 1;
+    mod.inputTokens += step.inputTokens;
+    mod.billableInputTokens += cost.billableInputTokens;
+    mod.outputTokens += step.outputTokens;
+    mod.cacheReadTokens += step.cacheReadTokens;
+    mod.cacheWriteTokens += cost.cacheWriteTokens;
+    mod.totalTokens += stepTotalTokens;
+    mod.inputCostUsd += cost.inputCostUsd;
+    mod.outputCostUsd += cost.outputCostUsd;
+    mod.cacheReadCostUsd += cost.cacheReadCostUsd;
+    mod.cacheWriteCostUsd += cost.cacheWriteCostUsd;
+    mod.totalCostUsd += cost.totalCostUsd;
+    const convKey = `${step.source}:${step.conversationId}`;
+    let conv = convMap.get(convKey);
+    if (!conv) {
+      const title = titles.get(convKey) || fallbackTitles.get(convKey) || `\u4F1A\u8BDD ${step.conversationId.slice(0, 8)}`;
+      conv = {
+        id: step.conversationId,
+        title,
+        source: step.source,
+        isArchived: !liveConvKeys.has(convKey),
+        primaryModel: step.model,
+        firstTimestamp: step.createdAt,
+        lastTimestamp: step.createdAt,
+        date: date5,
+        requests: 0,
+        inputTokens: 0,
+        outputTokens: 0,
+        cacheReadTokens: 0,
+        cacheWriteTokens: 0,
+        totalTokens: 0,
+        totalCostUsd: 0,
+        modelCounts: /* @__PURE__ */ new Map()
+      };
+      convMap.set(convKey, conv);
+    }
+    conv.requests += 1;
+    conv.inputTokens += cost.billableInputTokens;
+    conv.outputTokens += step.outputTokens;
+    conv.cacheReadTokens += step.cacheReadTokens;
+    conv.cacheWriteTokens += cost.cacheWriteTokens;
+    conv.totalTokens += stepTotalTokens;
+    conv.totalCostUsd += cost.totalCostUsd;
+    if (step.createdAt < conv.firstTimestamp) conv.firstTimestamp = step.createdAt;
+    if (step.createdAt >= conv.lastTimestamp) {
+      conv.lastTimestamp = step.createdAt;
+      conv.date = date5;
+    }
+    conv.modelCounts.set(step.model, (conv.modelCounts.get(step.model) ?? 0) + 1);
+  }
+  let appConversations = 0;
+  let cliConversations = 0;
+  let archivedConversations = 0;
+  const allConvs = [];
+  for (const conv of convMap.values()) {
+    if (conv.source === "app") appConversations += 1;
+    else cliConversations += 1;
+    if (conv.isArchived) archivedConversations += 1;
+    let topModel = conv.primaryModel;
+    let topCount = -1;
+    for (const [m, c] of conv.modelCounts) {
+      if (c > topCount) {
+        topModel = m;
+        topCount = c;
+      }
+    }
+    allConvs.push({
+      id: conv.id,
+      title: conv.title,
+      source: conv.source,
+      isArchived: conv.isArchived,
+      primaryModel: topModel,
+      firstTimestamp: conv.firstTimestamp,
+      lastTimestamp: conv.lastTimestamp,
+      date: conv.date,
+      requests: conv.requests,
+      inputTokens: conv.inputTokens,
+      outputTokens: conv.outputTokens,
+      cacheReadTokens: conv.cacheReadTokens,
+      cacheWriteTokens: conv.cacheWriteTokens,
+      totalTokens: conv.totalTokens,
+      totalCostUsd: conv.totalCostUsd
+    });
+  }
+  allConvs.sort((a, b) => b.lastTimestamp.localeCompare(a.lastTimestamp));
+  const daily = Array.from(dailyMap.values()).sort(
+    (a, b) => a.date.localeCompare(b.date)
+  );
+  const byModel = Array.from(modelMap.values()).map((m) => ({
+    ...m,
+    costShare: totalCostUsd > 0 ? m.totalCostUsd / totalCostUsd : 0
+  })).sort((a, b) => b.totalCostUsd - a.totalCostUsd || b.totalTokens - a.totalTokens);
+  const totalInputAll = inputTokens + cacheReadTokens;
+  const totalTokens = inputTokens + cacheReadTokens + outputTokens;
+  const cacheHitRate = totalInputAll > 0 ? cacheReadTokens / totalInputAll : 0;
+  return {
+    generatedAt: (/* @__PURE__ */ new Date()).toISOString(),
+    timeZone,
+    filters: {
+      startDate,
+      endDate,
+      source: sourceFilter,
+      cacheWriteMode,
+      cacheWriteTtl,
+      modelFilter,
+      includeArchived
+    },
+    archiveInfo,
+    availableDateRange: { minDate, maxDate },
+    availableModels: Array.from(availableModelSet).sort(),
+    totals: {
+      requests,
+      conversations: allConvs.length,
+      appConversations,
+      cliConversations,
+      archivedConversations,
+      inputTokens,
+      billableInputTokens,
+      outputTokens,
+      cacheReadTokens,
+      cacheWriteTokens,
+      cacheWriteIsEstimated,
+      totalTokens,
+      cacheHitRate,
+      inputCostUsd,
+      outputCostUsd,
+      cacheReadCostUsd,
+      cacheWriteCostUsd,
+      totalCostUsd,
+      cacheSavingsUsd,
+      unpricedModels: Array.from(unpricedModels).sort()
+    },
+    daily,
+    byModel,
+    conversations: allConvs.slice(0, 120),
+    totalConversationCount: allConvs.length
+  };
+}
+
 // src/server/performance.ts
 function computeLatencyStats(values) {
   const n = values.length;
@@ -37678,8 +38061,9 @@ function compareRequests(a, b, sortBy, sortDir, startMsMap) {
   }
   return (startMsMap.get(b.key) ?? 0) - (startMsMap.get(a.key) ?? 0);
 }
-function aggregatePerformance(geminiDir, params = {}) {
+function aggregatePerformance(geminiDir, dataDir, params = {}) {
   const sourceFilter = params.source === "app" || params.source === "cli" ? params.source : "all";
+  const includeArchived = params.includeArchived !== false;
   const timeZone = resolveTimeZone(params.timeZone);
   const toLocalDate = createDateFormatter(timeZone);
   const startDate = params.startDate && /^\d{4}-\d{2}-\d{2}$/.test(params.startDate) ? params.startDate : null;
@@ -37689,8 +38073,14 @@ function aggregatePerformance(geminiDir, params = {}) {
   const sortDir = params.sortDir === "asc" ? "asc" : "desc";
   const rawLimit = typeof params.limit === "number" && Number.isFinite(params.limit) ? params.limit : 300;
   const limit = Math.max(1, Math.min(1e3, Math.round(rawLimit)));
-  const { steps, titles, fallbackTitles } = scanLocalData(geminiDir);
-  const { available: timingAvailable, map: timingMap } = scanAllTimings(geminiDir);
+  const {
+    steps,
+    titles,
+    fallbackTitles,
+    timings: timingMap,
+    liveConvKeys,
+    timingAvailable
+  } = loadMergedDataset(geminiDir, dataDir, includeArchived);
   const unavailableReason = timingAvailable ? null : `\u8BFB\u53D6\u8BF7\u6C42\u8BA1\u65F6\u9700\u8981 Node.js 22.5+\uFF08\u5F53\u524D ${process.version}\uFF09\uFF0C\u8BF7\u5347\u7EA7 Node \u540E\u91CD\u542F Antigravity\u3002`;
   const items = [];
   const startMsMap = /* @__PURE__ */ new Map();
@@ -37725,6 +38115,7 @@ function aggregatePerformance(geminiDir, params = {}) {
       conversationId: step.conversationId,
       conversationTitle,
       source: step.source,
+      isArchived: !liveConvKeys.has(convKey),
       stepIndex: step.stepIndex,
       startedAt: new Date(timing.startMs).toISOString(),
       model: step.model,
@@ -37776,6 +38167,7 @@ function aggregatePerformance(geminiDir, params = {}) {
       endDate,
       source: sourceFilter,
       modelFilter,
+      includeArchived,
       sortBy,
       sortDir,
       limit
@@ -37797,7 +38189,7 @@ function aggregatePerformance(geminiDir, params = {}) {
 // src/server/index.ts
 var APP_RESOURCE_URI = "ui://token-monitor/dashboard.html";
 function parseCliArgs(argv) {
-  let dataDir = import_node_path4.default.join(
+  let dataDir = import_node_path5.default.join(
     import_node_os2.default.homedir(),
     ".gemini",
     "antigravity",
@@ -37805,6 +38197,7 @@ function parseCliArgs(argv) {
     "token-monitor"
   );
   let geminiDir = getDefaultGeminiDir();
+  let backgroundSync = true;
   for (let i = 0; i < argv.length; i++) {
     const arg = argv[i];
     if (arg === "--data-dir" && argv[i + 1]) {
@@ -37815,22 +38208,24 @@ function parseCliArgs(argv) {
       geminiDir = argv[++i];
     } else if (arg.startsWith("--gemini-dir=")) {
       geminiDir = arg.slice("--gemini-dir=".length);
+    } else if (arg === "--no-background-sync") {
+      backgroundSync = false;
     }
   }
-  return { dataDir, geminiDir };
+  return { dataDir, geminiDir, backgroundSync };
 }
 function getAppHtmlPath() {
   if (process.env.TOKEN_MONITOR_APP_HTML) {
     return process.env.TOKEN_MONITOR_APP_HTML;
   }
-  return import_node_path4.default.join(__dirname, "app.html");
+  return import_node_path5.default.join(__dirname, "app.html");
 }
 function loadAppHtml() {
   const htmlPath = getAppHtmlPath();
-  if (!import_node_fs4.default.existsSync(htmlPath)) {
+  if (!import_node_fs5.default.existsSync(htmlPath)) {
     throw new Error(`UI bundle not found at ${htmlPath}`);
   }
-  return import_node_fs4.default.readFileSync(htmlPath, "utf8");
+  return import_node_fs5.default.readFileSync(htmlPath, "utf8");
 }
 function formatSummaryText(payload) {
   const { dashboard } = payload;
@@ -37839,9 +38234,10 @@ function formatSummaryText(payload) {
   const fmtInt = (n) => Math.round(n).toLocaleString("en-US");
   const fmtUsd = (n) => n === 0 ? "$0.00" : n < 0.01 ? `$${n.toFixed(4)}` : `$${n.toFixed(2)}`;
   const cwLabel = filters.cacheWriteMode === "estimated" ? `${fmtInt(totals.cacheWriteTokens)} (\u4F30\u7B97)` : "N/A (\u7CBE\u786E\u6A21\u5F0F\uFF1A\u672C\u5730\u672A\u5355\u72EC\u8BB0\u5F55)";
+  const archivedNote = totals.archivedConversations > 0 ? `\uFF0C\u542B ${totals.archivedConversations} \u4E2A\u5DF2\u5220\u5F52\u6863` : "";
   return [
     `Antigravity Token \u76D1\u63A7 (${rangeLabel}, \u6765\u6E90: ${filters.source})`,
-    `- \u603B Token: ${fmtInt(totals.totalTokens)} | \u8BF7\u6C42\u6570: ${fmtInt(totals.requests)} | \u4F1A\u8BDD\u6570: ${fmtInt(totals.conversations)} (App ${totals.appConversations} / CLI ${totals.cliConversations})`,
+    `- \u603B Token: ${fmtInt(totals.totalTokens)} | \u8BF7\u6C42\u6570: ${fmtInt(totals.requests)} | \u4F1A\u8BDD\u6570: ${fmtInt(totals.conversations)} (App ${totals.appConversations} / CLI ${totals.cliConversations}${archivedNote})`,
     `- \u7EC6\u5316: \u8F93\u5165 ${fmtInt(totals.billableInputTokens)} | \u8F93\u51FA(\u542BThinking) ${fmtInt(totals.outputTokens)} | \u7F13\u5B58\u8BFB\u53D6 ${fmtInt(totals.cacheReadTokens)} (\u547D\u4E2D\u7387 ${(totals.cacheHitRate * 100).toFixed(1)}%) | \u7F13\u5B58\u5199\u5165 ${cwLabel}`,
     `- \u5B98\u65B9 API \u7B49\u989D\u8D39\u7528: ${fmtUsd(totals.totalCostUsd)} USD (\u7F13\u5B58\u8BFB\u53D6\u5DF2\u8282\u7701\u7EA6 ${fmtUsd(totals.cacheSavingsUsd)} USD)`
   ].join("\n");
@@ -37853,6 +38249,7 @@ var UsageQuerySchema = external_exports.object({
   cacheWriteMode: external_exports.enum(["exact", "estimated"]).optional().describe("exact (default) or estimated (Claude cache write inference)"),
   cacheWriteTtl: external_exports.enum(["5m", "1h"]).optional().describe("Anthropic cache write TTL multiplier when estimating"),
   modelFilter: external_exports.string().optional().describe("Optional raw model filter"),
+  includeArchived: external_exports.boolean().optional().describe("Include deleted conversations preserved in local archive (default true)"),
   timeZone: external_exports.string().optional().describe("IANA timeZone for local date bucketing")
 });
 var ModelPriceInputSchema = external_exports.object({
@@ -37877,17 +38274,21 @@ var SaveOverridesSchema = external_exports.object({
 var ResetOverridesSchema = external_exports.object({
   modelKey: external_exports.string().optional()
 });
+var DeleteArchivedSchema = external_exports.object({
+  conversationKeys: external_exports.array(external_exports.string().min(1)).optional(),
+  clearAllDeleted: external_exports.boolean().optional()
+});
 var PerformanceQuerySchema = UsageQuerySchema.extend({
   sortBy: external_exports.enum(["time", "ttft", "total", "speed", "output"]).optional(),
   sortDir: external_exports.enum(["asc", "desc"]).optional(),
   limit: external_exports.number().int().min(1).max(1e3).optional()
 });
 async function main() {
-  const { dataDir, geminiDir } = parseCliArgs(process.argv.slice(2));
+  const { dataDir, geminiDir, backgroundSync } = parseCliArgs(process.argv.slice(2));
   const server = new McpServer(
     {
       name: "agy-token-monitor",
-      version: "1.1.1"
+      version: "1.2.0"
     },
     {
       capabilities: {
@@ -38078,10 +38479,33 @@ async function main() {
       }
     },
     async (args) => {
-      const payload = aggregatePerformance(geminiDir, args ?? {});
+      const payload = aggregatePerformance(geminiDir, dataDir, args ?? {});
       return {
         content: [{ type: "text", text: "ok" }],
         structuredContent: payload
+      };
+    }
+  );
+  server.registerTool(
+    "delete_archived_conversations",
+    {
+      title: "Delete Archived Conversations",
+      description: "App-only tool to permanently remove deleted-conversation records from the local usage archive.",
+      inputSchema: DeleteArchivedSchema,
+      _meta: {
+        ui: {
+          visibility: ["app"]
+        }
+      }
+    },
+    async ({ conversationKeys, clearAllDeleted }) => {
+      const result = purgeArchivedConversations(geminiDir, dataDir, {
+        conversationKeys,
+        clearAllDeleted
+      });
+      return {
+        content: [{ type: "text", text: "ok" }],
+        structuredContent: result
       };
     }
   );
@@ -38090,6 +38514,25 @@ async function main() {
   console.error(
     `[token-monitor] MCP server ready (geminiDir=${geminiDir}, dataDir=${dataDir})`
   );
+  if (backgroundSync) {
+    const runBgSync = () => {
+      try {
+        syncArchiveNow(geminiDir, dataDir);
+      } catch (err) {
+        console.error("[token-monitor] Background archive sync warning:", err);
+      }
+    };
+    const initialTimer = setTimeout(runBgSync, 1500);
+    initialTimer.unref();
+    const intervalTimer = setInterval(runBgSync, 6e4);
+    intervalTimer.unref();
+    const stopTimers = () => {
+      clearTimeout(initialTimer);
+      clearInterval(intervalTimer);
+    };
+    process.stdin.once("end", stopTimers);
+    process.stdin.once("close", stopTimers);
+  }
 }
 main().catch((err) => {
   console.error("[token-monitor] Fatal error:", err);

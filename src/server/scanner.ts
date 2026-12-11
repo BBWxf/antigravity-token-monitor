@@ -21,6 +21,12 @@ import {
   resolveModelPrice,
   type RawUsageStep,
 } from "./pricing.js";
+import {
+  deleteArchivedConversations,
+  syncAndMergeArchive,
+  type MergedDataset,
+} from "./archive.js";
+import { scanAllTimings } from "./timing.js";
 
 interface CachedTranscript {
   mtimeMs: number;
@@ -329,10 +335,38 @@ export function scanLocalData(geminiDir: string): ScannedDataset {
   return { steps, titles, fallbackTitles };
 }
 
+export function loadMergedDataset(
+  geminiDir: string,
+  dataDir: string,
+  includeArchived = true,
+): MergedDataset & { timingAvailable: boolean } {
+  const liveData = scanLocalData(geminiDir);
+  const { available: timingAvailable, map: liveTimings } = scanAllTimings(geminiDir);
+  const merged = syncAndMergeArchive(dataDir, liveData, liveTimings, includeArchived);
+  return { ...merged, timingAvailable };
+}
+
+export function syncArchiveNow(geminiDir: string, dataDir: string): void {
+  loadMergedDataset(geminiDir, dataDir, true);
+}
+
+export function purgeArchivedConversations(
+  geminiDir: string,
+  dataDir: string,
+  options: { conversationKeys?: string[]; clearAllDeleted?: boolean },
+): { deletedCount: number; remainingDeletedCount: number } {
+  const liveData = scanLocalData(geminiDir);
+  const liveConvKeys = new Set<string>();
+  for (const step of liveData.steps) {
+    liveConvKeys.add(`${step.source}:${step.conversationId}`);
+  }
+  return deleteArchivedConversations(dataDir, liveConvKeys, options);
+}
+
 export function getPricingConfig(geminiDir: string, dataDir: string): PricingConfigPayload {
   const overrides = loadOverrides(dataDir);
   const models = getMergedPricingList(overrides);
-  const { steps } = scanLocalData(geminiDir);
+  const { steps } = loadMergedDataset(geminiDir, dataDir, true);
   const unpricedSet = new Set<string>();
   for (const s of steps) {
     if (!resolveModelPrice(s.model, overrides)) {
@@ -355,6 +389,7 @@ export function aggregateUsage(
   const cacheWriteMode: CacheWriteMode =
     params.cacheWriteMode === "estimated" ? "estimated" : "exact";
   const cacheWriteTtl: CacheWriteTtl = params.cacheWriteTtl === "1h" ? "1h" : "5m";
+  const includeArchived = params.includeArchived !== false;
   const timeZone = resolveTimeZone(params.timeZone);
   const toLocalDate = createDateFormatter(timeZone);
 
@@ -371,7 +406,11 @@ export function aggregateUsage(
       ? params.modelFilter.trim()
       : null;
 
-  const { steps, titles, fallbackTitles } = scanLocalData(geminiDir);
+  const { steps, titles, fallbackTitles, liveConvKeys, archiveInfo } = loadMergedDataset(
+    geminiDir,
+    dataDir,
+    includeArchived,
+  );
   const overrides = loadOverrides(dataDir);
 
   let minDate: string | null = null;
@@ -531,6 +570,7 @@ export function aggregateUsage(
         id: step.conversationId,
         title,
         source: step.source,
+        isArchived: !liveConvKeys.has(convKey),
         primaryModel: step.model,
         firstTimestamp: step.createdAt,
         lastTimestamp: step.createdAt,
@@ -563,10 +603,12 @@ export function aggregateUsage(
 
   let appConversations = 0;
   let cliConversations = 0;
+  let archivedConversations = 0;
   const allConvs: ConversationSummaryItem[] = [];
   for (const conv of convMap.values()) {
     if (conv.source === "app") appConversations += 1;
     else cliConversations += 1;
+    if (conv.isArchived) archivedConversations += 1;
 
     let topModel = conv.primaryModel;
     let topCount = -1;
@@ -580,6 +622,7 @@ export function aggregateUsage(
       id: conv.id,
       title: conv.title,
       source: conv.source,
+      isArchived: conv.isArchived,
       primaryModel: topModel,
       firstTimestamp: conv.firstTimestamp,
       lastTimestamp: conv.lastTimestamp,
@@ -620,7 +663,9 @@ export function aggregateUsage(
       cacheWriteMode,
       cacheWriteTtl,
       modelFilter,
+      includeArchived,
     },
+    archiveInfo,
     availableDateRange: { minDate, maxDate },
     availableModels: Array.from(availableModelSet).sort(),
     totals: {
@@ -628,6 +673,7 @@ export function aggregateUsage(
       conversations: allConvs.length,
       appConversations,
       cliConversations,
+      archivedConversations,
       inputTokens,
       billableInputTokens,
       outputTokens,

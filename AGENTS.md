@@ -15,7 +15,7 @@
 # 构建单文件 UI (dist/app.html) 与 CJS 服务端 (dist/server.cjs)
 npm.cmd run build
 
-# 使用合成数据运行端到端 MCP 协议校验（含 PASS 1~6）
+# 使用合成数据运行端到端 MCP 协议校验（含 PASS 1~7）
 npm.cmd run verify
 
 # 使用本机真实 Antigravity 数据运行端到端校验
@@ -38,8 +38,9 @@ npm.cmd run pack:release
 - [mcp_config.json](./mcp_config.json)：MCP Server 启动配置（`agy-token-monitor`，使用 `${PLUGIN_ROOT}` 与 `${PLUGIN_DATA}`）。
 - `src/shared/`：前后端共享 TypeScript 类型定义（[types.ts](./src/shared/types.ts)）。
 - `src/server/`：
-  - [index.ts](./src/server/index.ts)：Stdio MCP Server，注册 UI 资源 `ui://token-monitor/dashboard.html`、入口工具 `open_token_monitor`（支持 `aux_pane` 与 `global`）以及 `app-only` 查询/配置工具（`query_token_usage`、`query_request_performance`、`get_pricing_config`、`save_pricing_overrides`、`reset_pricing_overrides`）。
-  - [scanner.ts](./src/server/scanner.ts)：扫描本地日志、读取只读标题数据库、按日期/来源/模型聚合 Token 用量。
+  - [index.ts](./src/server/index.ts)：Stdio MCP Server，注册 UI 资源 `ui://token-monitor/dashboard.html`、入口工具 `open_token_monitor`（支持 `aux_pane` 与 `global`）以及 `app-only` 查询/配置工具（`query_token_usage`、`query_request_performance`、`get_pricing_config`、`save_pricing_overrides`、`reset_pricing_overrides`、`delete_archived_conversations`）；连接就绪后自动每 60 秒后台增量同步本地持久化账本。
+  - [archive.ts](./src/server/archive.ts)：在 `${PLUGIN_DATA}/usage-archive.json` 维护只增不减的本地持久化账本（保存步骤 Token、会话标题与请求计时，原子落盘），使 Antigravity 删除对话后历史统计与性能数据依然完整保留，并支持手动清除已删归档。
+  - [scanner.ts](./src/server/scanner.ts)：扫描本地日志、读取只读标题数据库、合并持久化归档并按日期/来源/模型聚合 Token 用量。
   - [pricing.ts](./src/server/pricing.ts)：内置模型 USD 官方单价与持久化单价覆盖。
   - [timing.ts](./src/server/timing.ts)：使用 `node:sqlite` 只读读取 `conversations/*.db` 中 `steps.metadata` 的 protobuf 计时字段。
   - [performance.ts](./src/server/performance.ts)：按与 `scanner.ts` 一致的筛选条件聚合单条请求及模型粒度的 TTFT / 总延时 / 输出速度统计（含 `avg`/`P50`/`P90`）与排序分页。
@@ -51,6 +52,7 @@ npm.cmd run pack:release
 
 - **Token 用量**：扫描 `~/.gemini/{antigravity,antigravity-cli}/brain/<id>/.system_generated/logs/transcript.jsonl`，含 `mtime`/`size` 缓存；`CHECKPOINT` 步骤自动继承最近已知模型；`output_tokens` 已包含内部 Thinking Token。
 - **会话标题**：通过 `node:sqlite` 只读打开 `conversation_summaries.db` 获取标题，旧版本 Node 降级提取 `transcript.jsonl` 首条用户消息。
+- **持久化归档账本**：每次查询以及 MCP Server 运行期间每 60 秒自动增量归档所有已扫描会话的 Token 用量、标题与请求计时至 `${PLUGIN_DATA}/usage-archive.json`；原对话从 Antigravity 删除后仍默认计入统计并标记 `已删归档`，可在面板切换 `含已删归档 / 仅现存` 或手动移除单条/全部已删归档。
 - **请求计时**：只读打开 `conversations/<id>.db`（含 `-wal` 变更追踪的缓存键），解析 `steps.metadata` protobuf 顶层字段：
   - 字段 `1`：请求开始时间；字段 `6`：首字时间；字段 `7`（缺失时用 `8`）：完成时间；
   - 字段 `9`：LLM usage 子消息（必需字段，用于排除同样带有 `1/6/7` 的工具执行步骤）。

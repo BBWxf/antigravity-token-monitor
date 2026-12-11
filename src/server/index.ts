@@ -16,13 +16,19 @@ import {
   aggregateUsage,
   getDefaultGeminiDir,
   getPricingConfig,
+  purgeArchivedConversations,
+  syncArchiveNow,
 } from "./scanner.js";
 import { aggregatePerformance } from "./performance.js";
 import type { ModelPrice, OpenMonitorPayload } from "../shared/types.js";
 
 const APP_RESOURCE_URI = "ui://token-monitor/dashboard.html";
 
-function parseCliArgs(argv: string[]): { dataDir: string; geminiDir: string } {
+function parseCliArgs(argv: string[]): {
+  dataDir: string;
+  geminiDir: string;
+  backgroundSync: boolean;
+} {
   let dataDir = path.join(
     os.homedir(),
     ".gemini",
@@ -31,6 +37,7 @@ function parseCliArgs(argv: string[]): { dataDir: string; geminiDir: string } {
     "token-monitor",
   );
   let geminiDir = getDefaultGeminiDir();
+  let backgroundSync = true;
 
   for (let i = 0; i < argv.length; i++) {
     const arg = argv[i];
@@ -42,10 +49,12 @@ function parseCliArgs(argv: string[]): { dataDir: string; geminiDir: string } {
       geminiDir = argv[++i];
     } else if (arg.startsWith("--gemini-dir=")) {
       geminiDir = arg.slice("--gemini-dir=".length);
+    } else if (arg === "--no-background-sync") {
+      backgroundSync = false;
     }
   }
 
-  return { dataDir, geminiDir };
+  return { dataDir, geminiDir, backgroundSync };
 }
 
 function getAppHtmlPath(): string {
@@ -78,9 +87,14 @@ function formatSummaryText(payload: OpenMonitorPayload): string {
       ? `${fmtInt(totals.cacheWriteTokens)} (估算)`
       : "N/A (精确模式：本地未单独记录)";
 
+  const archivedNote =
+    totals.archivedConversations > 0
+      ? `，含 ${totals.archivedConversations} 个已删归档`
+      : "";
+
   return [
     `Antigravity Token 监控 (${rangeLabel}, 来源: ${filters.source})`,
-    `- 总 Token: ${fmtInt(totals.totalTokens)} | 请求数: ${fmtInt(totals.requests)} | 会话数: ${fmtInt(totals.conversations)} (App ${totals.appConversations} / CLI ${totals.cliConversations})`,
+    `- 总 Token: ${fmtInt(totals.totalTokens)} | 请求数: ${fmtInt(totals.requests)} | 会话数: ${fmtInt(totals.conversations)} (App ${totals.appConversations} / CLI ${totals.cliConversations}${archivedNote})`,
     `- 细化: 输入 ${fmtInt(totals.billableInputTokens)} | 输出(含Thinking) ${fmtInt(totals.outputTokens)} | 缓存读取 ${fmtInt(totals.cacheReadTokens)} (命中率 ${(totals.cacheHitRate * 100).toFixed(1)}%) | 缓存写入 ${cwLabel}`,
     `- 官方 API 等额费用: ${fmtUsd(totals.totalCostUsd)} USD (缓存读取已节省约 ${fmtUsd(totals.cacheSavingsUsd)} USD)`,
   ].join("\n");
@@ -110,6 +124,10 @@ const UsageQuerySchema = z.object({
     .optional()
     .describe("Anthropic cache write TTL multiplier when estimating"),
   modelFilter: z.string().optional().describe("Optional raw model filter"),
+  includeArchived: z
+    .boolean()
+    .optional()
+    .describe("Include deleted conversations preserved in local archive (default true)"),
   timeZone: z.string().optional().describe("IANA timeZone for local date bucketing"),
 });
 
@@ -138,6 +156,11 @@ const ResetOverridesSchema = z.object({
   modelKey: z.string().optional(),
 });
 
+const DeleteArchivedSchema = z.object({
+  conversationKeys: z.array(z.string().min(1)).optional(),
+  clearAllDeleted: z.boolean().optional(),
+});
+
 const PerformanceQuerySchema = UsageQuerySchema.extend({
   sortBy: z.enum(["time", "ttft", "total", "speed", "output"]).optional(),
   sortDir: z.enum(["asc", "desc"]).optional(),
@@ -145,12 +168,12 @@ const PerformanceQuerySchema = UsageQuerySchema.extend({
 });
 
 async function main() {
-  const { dataDir, geminiDir } = parseCliArgs(process.argv.slice(2));
+  const { dataDir, geminiDir, backgroundSync } = parseCliArgs(process.argv.slice(2));
 
   const server = new McpServer(
     {
       name: "agy-token-monitor",
-      version: "1.1.1",
+      version: "1.2.0",
     },
     {
       capabilities: {
@@ -350,10 +373,35 @@ async function main() {
       },
     },
     async (args) => {
-      const payload = aggregatePerformance(geminiDir, args ?? {});
+      const payload = aggregatePerformance(geminiDir, dataDir, args ?? {});
       return {
         content: [{ type: "text", text: "ok" }],
         structuredContent: payload as unknown as Record<string, unknown>,
+      };
+    },
+  );
+
+  server.registerTool(
+    "delete_archived_conversations",
+    {
+      title: "Delete Archived Conversations",
+      description:
+        "App-only tool to permanently remove deleted-conversation records from the local usage archive.",
+      inputSchema: DeleteArchivedSchema,
+      _meta: {
+        ui: {
+          visibility: ["app"],
+        },
+      },
+    },
+    async ({ conversationKeys, clearAllDeleted }) => {
+      const result = purgeArchivedConversations(geminiDir, dataDir, {
+        conversationKeys,
+        clearAllDeleted,
+      });
+      return {
+        content: [{ type: "text", text: "ok" }],
+        structuredContent: result as unknown as Record<string, unknown>,
       };
     },
   );
@@ -363,6 +411,27 @@ async function main() {
   console.error(
     `[token-monitor] MCP server ready (geminiDir=${geminiDir}, dataDir=${dataDir})`,
   );
+
+  if (backgroundSync) {
+    const runBgSync = () => {
+      try {
+        syncArchiveNow(geminiDir, dataDir);
+      } catch (err) {
+        console.error("[token-monitor] Background archive sync warning:", err);
+      }
+    };
+    const initialTimer = setTimeout(runBgSync, 1500);
+    initialTimer.unref();
+    const intervalTimer = setInterval(runBgSync, 60_000);
+    intervalTimer.unref();
+
+    const stopTimers = () => {
+      clearTimeout(initialTimer);
+      clearInterval(intervalTimer);
+    };
+    process.stdin.once("end", stopTimers);
+    process.stdin.once("close", stopTimers);
+  }
 }
 
 main().catch((err) => {

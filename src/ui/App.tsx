@@ -50,6 +50,7 @@ export const App: React.FC = () => {
   const [startDate, setStartDate] = useState<string>("");
   const [endDate, setEndDate] = useState<string>("");
   const [modelFilter, setModelFilter] = useState<string>("all");
+  const [includeArchived, setIncludeArchived] = useState<boolean>(true);
   const [cacheWriteMode, setCacheWriteMode] = useState<CacheWriteMode>("exact");
   const [cacheWriteTtl, setCacheWriteTtl] = useState<CacheWriteTtl>("5m");
 
@@ -71,6 +72,7 @@ export const App: React.FC = () => {
       setCacheWriteMode(initialDashboard.filters.cacheWriteMode);
       setCacheWriteTtl(initialDashboard.filters.cacheWriteTtl);
       setModelFilter(initialDashboard.filters.modelFilter ?? "all");
+      setIncludeArchived(initialDashboard.filters.includeArchived !== false);
     }
   }, [initialDashboard]);
 
@@ -86,6 +88,7 @@ export const App: React.FC = () => {
       startDate?: string;
       endDate?: string;
       modelFilter?: string;
+      includeArchived?: boolean;
       cacheWriteMode?: CacheWriteMode;
       cacheWriteTtl?: CacheWriteTtl;
     }) => {
@@ -96,6 +99,8 @@ export const App: React.FC = () => {
       const sd = overrides?.startDate !== undefined ? overrides.startDate : startDate;
       const ed = overrides?.endDate !== undefined ? overrides.endDate : endDate;
       const mf = overrides?.modelFilter !== undefined ? overrides.modelFilter : modelFilter;
+      const ia =
+        overrides?.includeArchived !== undefined ? overrides.includeArchived : includeArchived;
       const cwm = overrides?.cacheWriteMode ?? cacheWriteMode;
       const cwt = overrides?.cacheWriteTtl ?? cacheWriteTtl;
 
@@ -105,6 +110,7 @@ export const App: React.FC = () => {
           startDate: sd || undefined,
           endDate: ed || undefined,
           modelFilter: mf !== "all" ? mf : undefined,
+          includeArchived: ia,
           cacheWriteMode: cwm,
           cacheWriteTtl: cwt,
           timeZone: hostTimeZone,
@@ -115,6 +121,7 @@ export const App: React.FC = () => {
             source: s,
             startDate: sd || undefined,
             endDate: ed || undefined,
+            includeArchived: ia,
             cacheWriteMode: cwm,
             cacheWriteTtl: cwt,
             timeZone: hostTimeZone,
@@ -135,6 +142,7 @@ export const App: React.FC = () => {
       startDate,
       endDate,
       modelFilter,
+      includeArchived,
       cacheWriteMode,
       cacheWriteTtl,
       hostTimeZone,
@@ -166,6 +174,7 @@ export const App: React.FC = () => {
         startDate: startDate || undefined,
         endDate: endDate || undefined,
         modelFilter: modelFilter !== "all" ? modelFilter : undefined,
+        includeArchived,
         timeZone: hostTimeZone,
         sortBy: perfSortBy,
         sortDir: perfSortDir,
@@ -183,6 +192,7 @@ export const App: React.FC = () => {
     startDate,
     endDate,
     modelFilter,
+    includeArchived,
     hostTimeZone,
     perfSortBy,
     perfSortDir,
@@ -246,6 +256,14 @@ export const App: React.FC = () => {
     await fetchDashboard();
   };
 
+  const handleDeleteArchived = async (options: {
+    conversationKeys?: string[];
+    clearAllDeleted?: boolean;
+  }) => {
+    await callTool("delete_archived_conversations", options);
+    await fetchDashboard();
+  };
+
   const error = hostError || queryError;
   const totals = dashboard?.totals;
 
@@ -273,8 +291,11 @@ export const App: React.FC = () => {
       <header className="tm-header">
         <div className="tm-title-group">
           <h1 className="tm-title">Antigravity Token Monitor</h1>
-          <span className="tm-badge-safe" title="仅读取本地日志与数据库，不发网络请求、不碰账号鉴权">
-            ● 本地只读 · 零封号风险
+          <span
+            className="tm-badge-safe"
+            title="仅只读本地日志与数据库，后台增量归档至插件数据目录，删对话不丢记录、零封号风险"
+          >
+            ● 本地只读 · 自动归档
           </span>
         </div>
 
@@ -382,6 +403,36 @@ export const App: React.FC = () => {
               </option>
             ))}
           </select>
+
+          {((dashboard?.archiveInfo.deletedArchivedConversations ?? 0) > 0 || !includeArchived) && (
+            <div
+              className="tm-seg"
+              role="group"
+              aria-label="已删除会话归档筛选"
+              title="控制是否将已从 Antigravity 删除但已归档保存的历史会话计入统计"
+            >
+              <button
+                type="button"
+                className={includeArchived ? "active" : ""}
+                onClick={() => {
+                  setIncludeArchived(true);
+                  fetchDashboard({ includeArchived: true });
+                }}
+              >
+                含已删归档 ({dashboard?.archiveInfo.deletedArchivedConversations ?? 0})
+              </button>
+              <button
+                type="button"
+                className={!includeArchived ? "active" : ""}
+                onClick={() => {
+                  setIncludeArchived(false);
+                  fetchDashboard({ includeArchived: false });
+                }}
+              >
+                仅现存
+              </button>
+            </div>
+          )}
 
           <div className="tm-seg" title="本地日志未单独保存 Claude 缓存写入量；精确模式显示 N/A，估算模式按同会话缓存读取正向增量推算">
             <button
@@ -571,8 +622,11 @@ export const App: React.FC = () => {
                 <div className="tm-section-header" style={{ marginBottom: 4 }}>
                   <h3 className="tm-section-title">Token 构成比例</h3>
                   <span className="tm-muted num">
-                    App {totals.appConversations} 会话 / CLI {totals.cliConversations} 会话 · 时区{" "}
-                    {dashboard.timeZone}
+                    App {totals.appConversations} 会话 / CLI {totals.cliConversations} 会话
+                    {totals.archivedConversations > 0
+                      ? `（含 ${totals.archivedConversations} 已删归档）`
+                      : ""}{" "}
+                    · 时区 {dashboard.timeZone}
                   </span>
                 </div>
                 <div className="tm-ratio-bar">
@@ -636,8 +690,10 @@ export const App: React.FC = () => {
             <SessionsPanel
               conversations={dashboard.conversations}
               totalConversationCount={dashboard.totalConversationCount}
+              deletedArchivedCount={dashboard.archiveInfo.deletedArchivedConversations}
               timeZone={dashboard.timeZone}
               cacheWriteMode={cacheWriteMode}
+              onDeleteArchived={handleDeleteArchived}
             />
           )}
 

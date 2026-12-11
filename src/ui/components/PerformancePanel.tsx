@@ -54,6 +54,7 @@ export const PerformancePanel: React.FC<PerformancePanelProps> = ({
     const headers = [
       "StartedAt",
       "Source",
+      "Status",
       "ConversationID",
       "ConversationTitle",
       "StepIndex",
@@ -72,6 +73,7 @@ export const PerformancePanel: React.FC<PerformancePanelProps> = ({
         [
           r.startedAt,
           r.source,
+          r.isArchived ? "archived" : "active",
           r.conversationId,
           r.conversationTitle,
           r.stepIndex,
@@ -290,6 +292,14 @@ export const PerformancePanel: React.FC<PerformancePanelProps> = ({
                         >
                           {r.source.toUpperCase()}
                         </span>
+                        {r.isArchived && (
+                          <span
+                            className="tm-pill tm-pill-archived"
+                            title="原对话已删除，计时数据来自本地持久化归档"
+                          >
+                            已删
+                          </span>
+                        )}
                         <span
                           style={{
                             overflow: "hidden",

@@ -9,8 +9,7 @@ import type {
   SourceFilter,
 } from "../shared/types.js";
 import { normalizeModelKey } from "./pricing.js";
-import { createDateFormatter, resolveTimeZone, scanLocalData } from "./scanner.js";
-import { scanAllTimings } from "./timing.js";
+import { createDateFormatter, loadMergedDataset, resolveTimeZone } from "./scanner.js";
 
 function computeLatencyStats(values: number[]): LatencyStats {
   const n = values.length;
@@ -69,10 +68,12 @@ function compareRequests(
 
 export function aggregatePerformance(
   geminiDir: string,
+  dataDir: string,
   params: PerformanceQueryParams = {},
 ): PerformancePayload {
   const sourceFilter: SourceFilter =
     params.source === "app" || params.source === "cli" ? params.source : "all";
+  const includeArchived = params.includeArchived !== false;
   const timeZone = resolveTimeZone(params.timeZone);
   const toLocalDate = createDateFormatter(timeZone);
 
@@ -100,8 +101,14 @@ export function aggregatePerformance(
   const rawLimit = typeof params.limit === "number" && Number.isFinite(params.limit) ? params.limit : 300;
   const limit = Math.max(1, Math.min(1000, Math.round(rawLimit)));
 
-  const { steps, titles, fallbackTitles } = scanLocalData(geminiDir);
-  const { available: timingAvailable, map: timingMap } = scanAllTimings(geminiDir);
+  const {
+    steps,
+    titles,
+    fallbackTitles,
+    timings: timingMap,
+    liveConvKeys,
+    timingAvailable,
+  } = loadMergedDataset(geminiDir, dataDir, includeArchived);
 
   const unavailableReason = timingAvailable
     ? null
@@ -167,6 +174,7 @@ export function aggregatePerformance(
       conversationId: step.conversationId,
       conversationTitle,
       source: step.source,
+      isArchived: !liveConvKeys.has(convKey),
       stepIndex: step.stepIndex,
       startedAt: new Date(timing.startMs).toISOString(),
       model: step.model,
@@ -226,6 +234,7 @@ export function aggregatePerformance(
       endDate,
       source: sourceFilter,
       modelFilter,
+      includeArchived,
       sortBy,
       sortDir,
       limit,

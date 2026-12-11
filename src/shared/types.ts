@@ -29,6 +29,7 @@ export interface UsageQueryParams {
   cacheWriteMode?: CacheWriteMode;
   cacheWriteTtl?: CacheWriteTtl;
   modelFilter?: string;
+  includeArchived?: boolean;
   timeZone?: string;
 }
 
@@ -37,6 +38,7 @@ export interface DashboardTotals {
   conversations: number;
   appConversations: number;
   cliConversations: number;
+  archivedConversations: number;
   inputTokens: number;
   billableInputTokens: number;
   outputTokens: number;
@@ -94,6 +96,7 @@ export interface ConversationSummaryItem {
   id: string;
   title: string;
   source: SourceKind;
+  isArchived: boolean;
   primaryModel: string;
   firstTimestamp: string;
   lastTimestamp: string;
@@ -107,6 +110,12 @@ export interface ConversationSummaryItem {
   totalCostUsd: number;
 }
 
+export interface ArchiveInfo {
+  totalArchivedConversations: number;
+  deletedArchivedConversations: number;
+  lastSyncedAt: string | null;
+}
+
 export interface DashboardPayload {
   generatedAt: string;
   timeZone: string;
@@ -117,7 +126,9 @@ export interface DashboardPayload {
     cacheWriteMode: CacheWriteMode;
     cacheWriteTtl: CacheWriteTtl;
     modelFilter: string | null;
+    includeArchived: boolean;
   };
+  archiveInfo: ArchiveInfo;
   availableDateRange: {
     minDate: string | null;
     maxDate: string | null;
@@ -162,6 +173,7 @@ export interface RequestPerfItem {
   conversationId: string;
   conversationTitle: string;
   source: SourceKind;
+  isArchived: boolean;
   stepIndex: number;
   startedAt: string;
   model: string;
@@ -193,6 +205,7 @@ export interface PerformancePayload {
     endDate: string | null;
     source: SourceFilter;
     modelFilter: string | null;
+    includeArchived: boolean;
     sortBy: PerfSortKey;
     sortDir: SortDir;
     limit: number;

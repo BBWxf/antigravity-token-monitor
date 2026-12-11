@@ -1,6 +1,6 @@
 ---
 name: token-monitor
-description: Open and inspect local Antigravity App and CLI token usage, input/output/cache breakdown, date range filters, equivalent official USD API costs, and per-request latency/speed (TTFT, total latency, tok/s) with zero ban risk.
+description: Open and inspect local Antigravity App and CLI token usage (with persistent archive across deleted conversations), input/output/cache breakdown, date range filters, equivalent official USD API costs, and per-request latency/speed (TTFT, total latency, tok/s) with zero ban risk.
 ---
 
 # Token Monitor

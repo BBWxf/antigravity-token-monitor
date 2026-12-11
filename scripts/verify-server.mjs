@@ -355,6 +355,7 @@ async function main() {
       "get_pricing_config",
       "save_pricing_overrides",
       "reset_pricing_overrides",
+      "delete_archived_conversations",
     ]) {
       const t = toolsByName.get(appOnly);
       assert.ok(t, `${appOnly} must exist`);
@@ -643,6 +644,128 @@ async function main() {
           `PASS 6 (synthetic): timing metrics verified (timed=4, untimed=2, ttftAvg=1875ms, speedAvg=${perf.summary.tokensPerSec.avg.toFixed(2)} tok/s)`,
         );
       }
+    }
+
+    // 7. Verify persistent local archive survives conversation deletion and server restart
+    const archivePath = path.join(tempDataDir, "usage-archive.json");
+    assert.ok(fs.existsSync(archivePath), "usage-archive.json must be created in dataDir");
+
+    if (isLive) {
+      assert.ok(
+        initialDash.archiveInfo.totalArchivedConversations > 0,
+        "Live archive must record active conversations",
+      );
+      console.log(
+        `PASS 7 (live): persistent archive verified (${initialDash.archiveInfo.totalArchivedConversations} archived, ${initialDash.archiveInfo.deletedArchivedConversations} deleted-preserved)`,
+      );
+    } else {
+      // Simulate Antigravity deleting conv-claude-1 (both transcript dir and conversation db)
+      fs.rmSync(
+        path.join(tempGeminiDir, "antigravity", "brain", "conv-claude-1"),
+        { recursive: true, force: true },
+      );
+      fs.rmSync(
+        path.join(tempGeminiDir, "antigravity", "conversations", "conv-claude-1.db"),
+        { force: true },
+      );
+
+      // Default query (includeArchived: true) must preserve deleted conversation's usage, cost & title
+      const afterDelete = (
+        await client.callTool({
+          name: "query_token_usage",
+          arguments: {},
+        })
+      ).structuredContent;
+      assert.equal(afterDelete.totals.requests, 6, "Deleted conversation calls must be preserved");
+      assert.equal(afterDelete.totals.totalTokens, 61400, "Deleted conversation tokens must be preserved");
+      assert.equal(afterDelete.totals.archivedConversations, 1);
+      assert.equal(afterDelete.archiveInfo.deletedArchivedConversations, 1);
+      const archivedConv = afterDelete.conversations.find((c) => c.id === "conv-claude-1");
+      assert.ok(archivedConv, "Deleted conversation must still appear in sessions list");
+      assert.equal(archivedConv.isArchived, true);
+      assert.equal(archivedConv.title, "Refactor parser module");
+
+      // Performance query must also preserve deleted conversation's timing
+      if (syntheticDbReady) {
+        const afterDeletePerf = (
+          await client.callTool({
+            name: "query_request_performance",
+            arguments: {},
+          })
+        ).structuredContent;
+        assert.equal(afterDeletePerf.summary.timedRequests, 4);
+        const archivedPerfItem = afterDeletePerf.requests.find(
+          (r) => r.conversationId === "conv-claude-1",
+        );
+        assert.ok(archivedPerfItem && archivedPerfItem.isArchived === true);
+
+        const activeOnlyPerf = (
+          await client.callTool({
+            name: "query_request_performance",
+            arguments: { includeArchived: false },
+          })
+        ).structuredContent;
+        assert.equal(activeOnlyPerf.summary.timedRequests, 3);
+      }
+
+      // includeArchived: false must exclude deleted conversation
+      const activeOnly = (
+        await client.callTool({
+          name: "query_token_usage",
+          arguments: { includeArchived: false },
+        })
+      ).structuredContent;
+      assert.equal(activeOnly.totals.requests, 4);
+      assert.equal(activeOnly.totals.conversations, 2);
+      assert.equal(activeOnly.totals.archivedConversations, 0);
+      assert.equal(activeOnly.archiveInfo.deletedArchivedConversations, 1);
+
+      // Restart a fresh MCP server instance against same dataDir to verify on-disk persistence
+      const transport2 = new StdioClientTransport({
+        command: "node",
+        args: [...serverArgs, "--no-background-sync"],
+        stderr: "pipe",
+      });
+      const client2 = new Client(
+        { name: "verify-client-restart", version: "1.0.0" },
+        { capabilities: {} },
+      );
+      try {
+        await client2.connect(transport2);
+        const restartedDash = (
+          await client2.callTool({
+            name: "open_token_monitor",
+            arguments: {},
+          })
+        ).structuredContent.dashboard;
+        assert.equal(restartedDash.totals.requests, 6);
+        assert.equal(restartedDash.totals.totalTokens, 61400);
+        assert.equal(restartedDash.totals.archivedConversations, 1);
+
+        // Permanently purge the deleted conversation from archive
+        const purgeRes = (
+          await client2.callTool({
+            name: "delete_archived_conversations",
+            arguments: { conversationKeys: ["app:conv-claude-1"] },
+          })
+        ).structuredContent;
+        assert.equal(purgeRes.deletedCount, 1);
+        assert.equal(purgeRes.remainingDeletedCount, 0);
+
+        const afterPurge = (
+          await client2.callTool({
+            name: "query_token_usage",
+            arguments: {},
+          })
+        ).structuredContent;
+        assert.equal(afterPurge.totals.requests, 4);
+        assert.equal(afterPurge.archiveInfo.deletedArchivedConversations, 0);
+      } finally {
+        await client2.close();
+      }
+      console.log(
+        "PASS 7 (synthetic): persistent archive survived deletion + restart, toggle & purge verified",
+      );
     }
   } finally {
     await client.close();
