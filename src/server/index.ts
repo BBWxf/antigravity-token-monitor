@@ -20,6 +20,13 @@ import {
   syncArchiveNow,
 } from "./scanner.js";
 import { aggregatePerformance } from "./performance.js";
+import {
+  CURRENT_VERSION,
+  checkForUpdates,
+  getUpdateStatus,
+  runAutoCheckIfDue,
+  setAutoCheckEnabled,
+} from "./updater.js";
 import type { ModelPrice, OpenMonitorPayload } from "../shared/types.js";
 
 const APP_RESOURCE_URI = "ui://token-monitor/dashboard.html";
@@ -161,6 +168,10 @@ const DeleteArchivedSchema = z.object({
   clearAllDeleted: z.boolean().optional(),
 });
 
+const SetAutoCheckSchema = z.object({
+  enabled: z.boolean().describe("Enable daily automatic update check (GitHub Releases only)"),
+});
+
 const PerformanceQuerySchema = UsageQuerySchema.extend({
   sortBy: z.enum(["time", "ttft", "total", "speed", "output"]).optional(),
   sortDir: z.enum(["asc", "desc"]).optional(),
@@ -173,7 +184,7 @@ async function main() {
   const server = new McpServer(
     {
       name: "agy-token-monitor",
-      version: "1.2.0",
+      version: CURRENT_VERSION,
     },
     {
       capabilities: {
@@ -406,6 +417,71 @@ async function main() {
     },
   );
 
+  server.registerTool(
+    "get_update_status",
+    {
+      title: "Get Update Status",
+      description:
+        "App-only tool to read cached plugin update status. Only contacts GitHub Releases when the user enabled daily auto-check and 24h have passed.",
+      inputSchema: z.object({}),
+      _meta: {
+        ui: {
+          visibility: ["app"],
+        },
+      },
+    },
+    async () => {
+      const status = await getUpdateStatus(dataDir);
+      return {
+        content: [{ type: "text", text: "ok" }],
+        structuredContent: status as unknown as Record<string, unknown>,
+      };
+    },
+  );
+
+  server.registerTool(
+    "check_for_updates",
+    {
+      title: "Check For Updates",
+      description:
+        "App-only tool triggered by the manual 'check for updates' button; queries the public GitHub Releases API once and only reports the latest version.",
+      inputSchema: z.object({}),
+      _meta: {
+        ui: {
+          visibility: ["app"],
+        },
+      },
+    },
+    async () => {
+      const status = await checkForUpdates(dataDir, "manual");
+      return {
+        content: [{ type: "text", text: "ok" }],
+        structuredContent: status as unknown as Record<string, unknown>,
+      };
+    },
+  );
+
+  server.registerTool(
+    "set_update_auto_check",
+    {
+      title: "Set Update Auto Check",
+      description: "App-only tool to enable or disable the daily automatic update check (default off).",
+      inputSchema: SetAutoCheckSchema,
+      _meta: {
+        ui: {
+          visibility: ["app"],
+        },
+      },
+    },
+    async ({ enabled }) => {
+      const status = setAutoCheckEnabled(dataDir, enabled);
+      return {
+        content: [{ type: "text", text: "ok" }],
+        structuredContent: status as unknown as Record<string, unknown>,
+      };
+    },
+  );
+
   const transport = new StdioServerTransport();
   await server.connect(transport);
   console.error(
@@ -432,6 +508,18 @@ async function main() {
     process.stdin.once("end", stopTimers);
     process.stdin.once("close", stopTimers);
   }
+
+  // 可选自动检查更新：默认关闭；仅在用户开启且距上次检查超过 24 小时时才联网
+  const updateInitialTimer = setTimeout(() => void runAutoCheckIfDue(dataDir), 5_000);
+  updateInitialTimer.unref();
+  const updateIntervalTimer = setInterval(() => void runAutoCheckIfDue(dataDir), 60 * 60 * 1000);
+  updateIntervalTimer.unref();
+  const stopUpdateTimers = () => {
+    clearTimeout(updateInitialTimer);
+    clearInterval(updateIntervalTimer);
+  };
+  process.stdin.once("end", stopUpdateTimers);
+  process.stdin.once("close", stopUpdateTimers);
 }
 
 main().catch((err) => {

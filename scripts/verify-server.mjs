@@ -1,15 +1,74 @@
 import assert from "node:assert/strict";
 import fs from "node:fs";
+import http from "node:http";
 import os from "node:os";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { Client } from "@modelcontextprotocol/sdk/client/index.js";
-import { StdioClientTransport } from "@modelcontextprotocol/sdk/client/stdio.js";
+import {
+  StdioClientTransport,
+  getDefaultEnvironment,
+} from "@modelcontextprotocol/sdk/client/stdio.js";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const rootDir = path.resolve(__dirname, "..");
 const serverPath = path.join(rootDir, "dist", "server.cjs");
 const isLive = process.argv.includes("--live");
+const pkgVersion = JSON.parse(
+  fs.readFileSync(path.join(rootDir, "package.json"), "utf8"),
+).version;
+
+// 本机模拟 GitHub Releases 接口：校验脚本绝不访问真实 GitHub
+const mockRelease = { mode: "newer", requests: 0 };
+function startMockReleaseServer() {
+  const server = http.createServer((req, res) => {
+    mockRelease.requests += 1;
+    const json = (status, body, headers = {}) => {
+      res.writeHead(status, { "Content-Type": "application/json", ...headers });
+      res.end(JSON.stringify(body));
+    };
+    const repo = "https://github.com/BBWxf/antigravity-token-monitor";
+    switch (mockRelease.mode) {
+      case "newer":
+        return json(200, {
+          tag_name: "v99.0.0",
+          name: "v99.0.0 synthetic",
+          published_at: "2026-12-01T00:00:00Z",
+          html_url: `${repo}/releases/tag/v99.0.0`,
+        });
+      case "same":
+        return json(200, {
+          tag_name: `v${pkgVersion}`,
+          name: `v${pkgVersion}`,
+          published_at: "2026-11-01T00:00:00Z",
+          html_url: `${repo}/releases/tag/v${pkgVersion}`,
+        });
+      case "evil":
+        return json(200, {
+          tag_name: "v99.1.0",
+          name: "evil",
+          published_at: "2026-12-02T00:00:00Z",
+          html_url: "https://evil.example.com/download",
+        });
+      case "ratelimit":
+      default:
+        return json(
+          403,
+          { message: "API rate limit exceeded" },
+          {
+            "x-ratelimit-remaining": "0",
+            "x-ratelimit-reset": String(Math.floor(Date.now() / 1000) + 600),
+          },
+        );
+    }
+  });
+  return new Promise((resolve) => {
+    server.listen(0, "127.0.0.1", () => {
+      const { port } = server.address();
+      resolve({ server, url: `http://127.0.0.1:${port}/repos/latest` });
+    });
+  });
+}
 
 const tempDataDir = fs.mkdtempSync(path.join(os.tmpdir(), "agy-tm-data-"));
 const tempGeminiDir = isLive
@@ -318,9 +377,13 @@ async function main() {
     serverArgs.push("--gemini-dir", tempGeminiDir);
   }
 
+  const mock = await startMockReleaseServer();
+  const serverEnv = { ...getDefaultEnvironment(), TOKEN_MONITOR_UPDATE_URL: mock.url };
+
   const transport = new StdioClientTransport({
     command: "node",
     args: serverArgs,
+    env: serverEnv,
     stderr: "pipe",
   });
 
@@ -356,6 +419,9 @@ async function main() {
       "save_pricing_overrides",
       "reset_pricing_overrides",
       "delete_archived_conversations",
+      "get_update_status",
+      "check_for_updates",
+      "set_update_auto_check",
     ]) {
       const t = toolsByName.get(appOnly);
       assert.ok(t, `${appOnly} must exist`);
@@ -724,6 +790,7 @@ async function main() {
       const transport2 = new StdioClientTransport({
         command: "node",
         args: [...serverArgs, "--no-background-sync"],
+        env: serverEnv,
         stderr: "pipe",
       });
       const client2 = new Client(
@@ -767,8 +834,86 @@ async function main() {
         "PASS 7 (synthetic): persistent archive survived deletion + restart, toggle & purge verified",
       );
     }
+
+    // 8. Verify optional update check (mock GitHub Releases, never hits real network)
+    const callUpdate = async (name, args = {}) => {
+      const r = await client.callTool({ name, arguments: args });
+      assert.ok(!r.isError, `${name} must not return isError`);
+      return r.structuredContent;
+    };
+    mockRelease.requests = 0;
+
+    const initialUpdate = await callUpdate("get_update_status");
+    assert.equal(initialUpdate.currentVersion, pkgVersion, "currentVersion must match package.json");
+    assert.equal(initialUpdate.autoCheckEnabled, false, "Auto check must default to off");
+    assert.equal(initialUpdate.checkedNow, false);
+    assert.equal(mockRelease.requests, 0, "get_update_status must not hit network when auto check is off");
+
+    mockRelease.mode = "newer";
+    const newer = await callUpdate("check_for_updates");
+    assert.equal(mockRelease.requests, 1, "Manual check must issue exactly one request");
+    assert.equal(newer.checkedNow, true);
+    assert.equal(newer.latestVersion, "99.0.0");
+    assert.equal(newer.hasUpdate, true);
+    assert.equal(newer.lastCheckTrigger, "manual");
+    assert.equal(
+      newer.releaseUrl,
+      "https://github.com/BBWxf/antigravity-token-monitor/releases/tag/v99.0.0",
+    );
+    assert.ok(
+      fs.existsSync(path.join(tempDataDir, "update-check.json")),
+      "update-check.json must be persisted in dataDir",
+    );
+
+    const cachedUpdate = await callUpdate("get_update_status");
+    assert.equal(cachedUpdate.checkedNow, false);
+    assert.equal(cachedUpdate.hasUpdate, true, "Cached status must keep hasUpdate");
+    assert.equal(mockRelease.requests, 1, "Cached status must not hit network");
+
+    mockRelease.mode = "same";
+    const same = await callUpdate("check_for_updates");
+    assert.equal(same.hasUpdate, false, "Same version must not report update");
+    assert.equal(same.lastError, null);
+
+    mockRelease.mode = "evil";
+    const evil = await callUpdate("check_for_updates");
+    assert.equal(
+      evil.releaseUrl,
+      "https://github.com/BBWxf/antigravity-token-monitor/releases",
+      "Untrusted html_url must fall back to repository releases page",
+    );
+
+    mockRelease.mode = "ratelimit";
+    const limited = await callUpdate("check_for_updates");
+    assert.ok(limited.lastError && limited.lastError.includes("上限"), "Rate limit must be reported");
+    assert.equal(limited.latestVersion, "99.1.0", "Failed check must keep last known version");
+
+    const enabled = await callUpdate("set_update_auto_check", { enabled: true });
+    assert.equal(enabled.autoCheckEnabled, true);
+    const requestsBeforeAuto = mockRelease.requests;
+    const notDue = await callUpdate("get_update_status");
+    assert.equal(notDue.checkedNow, false, "Auto check must respect 24h interval");
+    assert.equal(mockRelease.requests, requestsBeforeAuto);
+
+    const statePath = path.join(tempDataDir, "update-check.json");
+    const stateJson = JSON.parse(fs.readFileSync(statePath, "utf8"));
+    stateJson.lastCheckedAt = new Date(Date.now() - 2 * 24 * 60 * 60 * 1000).toISOString();
+    fs.writeFileSync(statePath, JSON.stringify(stateJson), "utf8");
+    mockRelease.mode = "newer";
+    const due = await callUpdate("get_update_status");
+    assert.equal(due.checkedNow, true, "Auto check must run after 24h");
+    assert.equal(due.lastCheckTrigger, "auto");
+    assert.equal(due.hasUpdate, true);
+    assert.equal(mockRelease.requests, requestsBeforeAuto + 1);
+
+    const disabled = await callUpdate("set_update_auto_check", { enabled: false });
+    assert.equal(disabled.autoCheckEnabled, false);
+    console.log(
+      `PASS 8: optional update check verified (mock requests=${mockRelease.requests}, default off, manual/auto/cache/rate-limit/url-sanitize)`,
+    );
   } finally {
     await client.close();
+    mock.server.close();
     fs.rmSync(tempDataDir, { recursive: true, force: true });
     if (tempGeminiDir) {
       fs.rmSync(tempGeminiDir, { recursive: true, force: true });

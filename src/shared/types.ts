@@ -222,3 +222,30 @@ export interface PerformancePayload {
   requests: RequestPerfItem[];
   totalMatched: number;
 }
+
+export type UpdateCheckTrigger = "manual" | "auto";
+
+export interface UpdateStatusPayload {
+  /** 当前运行中的插件版本（构建时注入） */
+  currentVersion: string;
+  /** 是否开启每日自动检查（默认 false） */
+  autoCheckEnabled: boolean;
+  /** 最近一次成功或失败的检查时间（ISO） */
+  lastCheckedAt: string | null;
+  /** 最近一次检查的触发方式 */
+  lastCheckTrigger: UpdateCheckTrigger | null;
+  /** 最近一次成功获取到的最新正式版本号（不含 v 前缀） */
+  latestVersion: string | null;
+  /** 最新版本的发布名称 */
+  releaseName: string | null;
+  /** 最新版本的发布时间（ISO） */
+  publishedAt: string | null;
+  /** 最新版本发布页（仅允许本仓库 GitHub 地址） */
+  releaseUrl: string;
+  /** latestVersion 是否高于 currentVersion */
+  hasUpdate: boolean;
+  /** 最近一次检查失败的原因（成功时为 null） */
+  lastError: string | null;
+  /** 本次调用是否真正发起了网络请求 */
+  checkedNow: boolean;
+}

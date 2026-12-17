@@ -3258,8 +3258,8 @@ var require_utils = __commonJS({
       }
       return ind;
     }
-    function removeDotSegments(path6) {
-      let input2 = path6;
+    function removeDotSegments(path7) {
+      let input2 = path7;
       const output2 = [];
       let nextSlash = -1;
       let len = 0;
@@ -3333,11 +3333,11 @@ var require_utils = __commonJS({
       }
       return output2.join("");
     }
-    function removeDotSegmentsRelative(path6) {
-      if (path6 === "" || path6[0] === "/") {
-        return removeDotSegments(path6);
+    function removeDotSegmentsRelative(path7) {
+      if (path7 === "" || path7[0] === "/") {
+        return removeDotSegments(path7);
       }
-      const segments = path6.split("/");
+      const segments = path7.split("/");
       const last = segments.length - 1;
       const output2 = [];
       let trailingDirectory = false;
@@ -3700,8 +3700,8 @@ var require_schemes = __commonJS({
       }
       if (wsComponent.resourceName) {
         const queryIndex = wsComponent.resourceName.indexOf("?");
-        const path6 = queryIndex === -1 ? wsComponent.resourceName : wsComponent.resourceName.slice(0, queryIndex);
-        wsComponent.path = path6 && path6 !== "/" ? path6 : void 0;
+        const path7 = queryIndex === -1 ? wsComponent.resourceName : wsComponent.resourceName.slice(0, queryIndex);
+        wsComponent.path = path7 && path7 !== "/" ? path7 : void 0;
         wsComponent.query = queryIndex === -1 ? void 0 : wsComponent.resourceName.slice(queryIndex + 1);
         wsComponent.resourceName = void 0;
       }
@@ -7238,12 +7238,12 @@ var require_dist = __commonJS({
         throw new Error(`Unknown format "${name}"`);
       return f;
     };
-    function addFormats(ajv, list, fs6, exportName) {
+    function addFormats(ajv, list, fs7, exportName) {
       var _a3;
       var _b;
       (_a3 = (_b = ajv.opts.code).formats) !== null && _a3 !== void 0 ? _a3 : _b.formats = (0, codegen_1._)`require("ajv-formats/dist/formats").${exportName}`;
       for (const f of list)
-        ajv.addFormat(f, fs6[f]);
+        ajv.addFormat(f, fs7[f]);
     }
     module2.exports = exports2 = formatsPlugin;
     Object.defineProperty(exports2, "__esModule", { value: true });
@@ -7252,9 +7252,9 @@ var require_dist = __commonJS({
 });
 
 // src/server/index.ts
-var import_node_fs5 = __toESM(require("node:fs"), 1);
+var import_node_fs6 = __toESM(require("node:fs"), 1);
 var import_node_os2 = __toESM(require("node:os"), 1);
-var import_node_path5 = __toESM(require("node:path"), 1);
+var import_node_path6 = __toESM(require("node:path"), 1);
 
 // node_modules/zod/v3/helpers/util.js
 var util;
@@ -7630,8 +7630,8 @@ function getErrorMap() {
 
 // node_modules/zod/v3/helpers/parseUtil.js
 var makeIssue = (params) => {
-  const { data, path: path6, errorMaps, issueData } = params;
-  const fullPath = [...path6, ...issueData.path || []];
+  const { data, path: path7, errorMaps, issueData } = params;
+  const fullPath = [...path7, ...issueData.path || []];
   const fullIssue = {
     ...issueData,
     path: fullPath
@@ -7746,11 +7746,11 @@ var errorUtil;
 
 // node_modules/zod/v3/types.js
 var ParseInputLazyPath = class {
-  constructor(parent, value, path6, key) {
+  constructor(parent, value, path7, key) {
     this._cachedPath = [];
     this.parent = parent;
     this.data = value;
-    this._path = path6;
+    this._path = path7;
     this._key = key;
   }
   get path() {
@@ -11706,10 +11706,10 @@ function mergeDefs(...defs) {
 function cloneDef(schema) {
   return mergeDefs(schema._zod.def);
 }
-function getElementAtPath(obj, path6) {
-  if (!path6)
+function getElementAtPath(obj, path7) {
+  if (!path7)
     return obj;
-  return path6.reduce((acc, key) => acc?.[key], obj);
+  return path7.reduce((acc, key) => acc?.[key], obj);
 }
 function promiseAllObject(promisesObj) {
   const keys = Object.keys(promisesObj);
@@ -12049,11 +12049,11 @@ function explicitlyAborted(x, startIndex = 0) {
   }
   return false;
 }
-function prefixIssues(path6, issues) {
+function prefixIssues(path7, issues) {
   return issues.map((iss) => {
     var _a3;
     (_a3 = iss).path ?? (_a3.path = []);
-    iss.path.unshift(path6);
+    iss.path.unshift(path7);
     return iss;
   });
 }
@@ -12515,16 +12515,16 @@ function flattenError(error62, mapper = (issue2) => issue2.message) {
 }
 function formatError(error62, mapper = (issue2) => issue2.message) {
   const fieldErrors = { _errors: [] };
-  const processError = (error63, path6 = []) => {
+  const processError = (error63, path7 = []) => {
     for (const issue2 of error63.issues) {
       if (issue2.code === "invalid_union" && issue2.errors.length) {
-        issue2.errors.map((issues) => processError({ issues }, [...path6, ...issue2.path]));
+        issue2.errors.map((issues) => processError({ issues }, [...path7, ...issue2.path]));
       } else if (issue2.code === "invalid_key") {
-        processError({ issues: issue2.issues }, [...path6, ...issue2.path]);
+        processError({ issues: issue2.issues }, [...path7, ...issue2.path]);
       } else if (issue2.code === "invalid_element") {
-        processError({ issues: issue2.issues }, [...path6, ...issue2.path]);
+        processError({ issues: issue2.issues }, [...path7, ...issue2.path]);
       } else {
-        const fullpath = [...path6, ...issue2.path];
+        const fullpath = [...path7, ...issue2.path];
         if (fullpath.length === 0) {
           fieldErrors._errors.push(mapper(issue2));
         } else {
@@ -12563,17 +12563,17 @@ function formatError(error62, mapper = (issue2) => issue2.message) {
 }
 function treeifyError(error62, mapper = (issue2) => issue2.message) {
   const result = { errors: [] };
-  const processError = (error63, path6 = []) => {
+  const processError = (error63, path7 = []) => {
     var _a3;
     for (const issue2 of error63.issues) {
       if (issue2.code === "invalid_union" && issue2.errors.length) {
-        issue2.errors.map((issues) => processError({ issues }, [...path6, ...issue2.path]));
+        issue2.errors.map((issues) => processError({ issues }, [...path7, ...issue2.path]));
       } else if (issue2.code === "invalid_key") {
-        processError({ issues: issue2.issues }, [...path6, ...issue2.path]);
+        processError({ issues: issue2.issues }, [...path7, ...issue2.path]);
       } else if (issue2.code === "invalid_element") {
-        processError({ issues: issue2.issues }, [...path6, ...issue2.path]);
+        processError({ issues: issue2.issues }, [...path7, ...issue2.path]);
       } else {
-        const fullpath = [...path6, ...issue2.path];
+        const fullpath = [...path7, ...issue2.path];
         if (fullpath.length === 0) {
           result.errors.push(mapper(issue2));
           continue;
@@ -12612,8 +12612,8 @@ function treeifyError(error62, mapper = (issue2) => issue2.message) {
 }
 function toDotPath(_path) {
   const segs = [];
-  const path6 = _path.map((seg) => typeof seg === "object" ? seg.key : seg);
-  for (const seg of path6) {
+  const path7 = _path.map((seg) => typeof seg === "object" ? seg.key : seg);
+  for (const seg of path7) {
     if (typeof seg === "number")
       segs.push(`[${seg}]`);
     else if (typeof seg === "symbol")
@@ -28164,11 +28164,11 @@ function normalizeObjectSchema(schema) {
   }
   return void 0;
 }
-function getDotPath(path6) {
-  if (path6.length === 0) {
+function getDotPath(path7) {
+  if (path7.length === 0) {
     return "object root";
   }
-  return path6.reduce((acc, seg, index) => {
+  return path7.reduce((acc, seg, index) => {
     if (index === 0) {
       return String(seg);
     }
@@ -30395,13 +30395,13 @@ function resolveRef(ref, ctx) {
   if (!ref.startsWith("#")) {
     throw new Error("External $ref is not supported, only local refs (#/...) are allowed");
   }
-  const path6 = ref.slice(1).split("/").filter(Boolean);
-  if (path6.length === 0) {
+  const path7 = ref.slice(1).split("/").filter(Boolean);
+  if (path7.length === 0) {
     return ctx.rootSchema;
   }
   const defsKey = ctx.version === "draft-2020-12" ? "$defs" : "definitions";
-  if (path6[0] === defsKey) {
-    const key = path6[1] === void 0 ? void 0 : decodeJSONPointerSegment(path6[1]);
+  if (path7[0] === defsKey) {
+    const key = path7[1] === void 0 ? void 0 : decodeJSONPointerSegment(path7[1]);
     if (!key || !ctx.defs[key]) {
       throw new Error(`Reference not found: ${ref}`);
     }
@@ -38186,10 +38186,224 @@ function aggregatePerformance(geminiDir, dataDir, params = {}) {
   };
 }
 
+// src/server/updater.ts
+var import_node_fs5 = __toESM(require("node:fs"), 1);
+var import_node_path5 = __toESM(require("node:path"), 1);
+var CURRENT_VERSION = "1.3.0" ? "1.3.0" : "0.0.0";
+var REPO_URL = "https://github.com/BBWxf/antigravity-token-monitor";
+var RELEASES_PAGE_URL = `${REPO_URL}/releases`;
+var DEFAULT_API_URL = "https://api.github.com/repos/BBWxf/antigravity-token-monitor/releases/latest";
+var AUTO_CHECK_INTERVAL_MS = 24 * 60 * 60 * 1e3;
+var REQUEST_TIMEOUT_MS = 1e4;
+var DEFAULT_STATE = {
+  autoCheckEnabled: false,
+  lastCheckedAt: null,
+  lastCheckTrigger: null,
+  latestVersion: null,
+  releaseName: null,
+  publishedAt: null,
+  releaseUrl: null,
+  lastError: null
+};
+function getStatePath(dataDir) {
+  return import_node_path5.default.join(dataDir, "update-check.json");
+}
+function getApiUrl() {
+  return process.env.TOKEN_MONITOR_UPDATE_URL || DEFAULT_API_URL;
+}
+function loadUpdateState(dataDir) {
+  try {
+    const fp = getStatePath(dataDir);
+    if (!import_node_fs5.default.existsSync(fp)) return { ...DEFAULT_STATE };
+    const parsed = JSON.parse(import_node_fs5.default.readFileSync(fp, "utf8"));
+    if (parsed && typeof parsed === "object" && !Array.isArray(parsed)) {
+      return {
+        ...DEFAULT_STATE,
+        ...parsed,
+        autoCheckEnabled: parsed.autoCheckEnabled === true
+      };
+    }
+  } catch (err) {
+    console.error("[token-monitor] Failed to load update state:", err);
+  }
+  return { ...DEFAULT_STATE };
+}
+function saveUpdateState(dataDir, state) {
+  import_node_fs5.default.mkdirSync(dataDir, { recursive: true });
+  const fp = getStatePath(dataDir);
+  const tmp = `${fp}.${process.pid}.tmp`;
+  import_node_fs5.default.writeFileSync(tmp, JSON.stringify(state, null, 2), "utf8");
+  import_node_fs5.default.renameSync(tmp, fp);
+}
+function parseVersion(raw) {
+  const cleaned = raw.trim().replace(/^v/i, "").split("+")[0];
+  const m = /^(\d+)(?:\.(\d+))?(?:\.(\d+))?(?:-(.+))?$/.exec(cleaned);
+  if (!m) return null;
+  return {
+    nums: [Number(m[1]), Number(m[2] ?? 0), Number(m[3] ?? 0)],
+    pre: m[4] ?? null
+  };
+}
+function compareVersions(a, b) {
+  const pa = parseVersion(a);
+  const pb = parseVersion(b);
+  if (!pa || !pb) return 0;
+  for (let i = 0; i < 3; i++) {
+    if (pa.nums[i] !== pb.nums[i]) return pa.nums[i] - pb.nums[i];
+  }
+  if (pa.pre === pb.pre) return 0;
+  if (pa.pre === null) return 1;
+  if (pb.pre === null) return -1;
+  return pa.pre.localeCompare(pb.pre, "en", { numeric: true });
+}
+function sanitizeReleaseUrl(url2) {
+  if (typeof url2 !== "string") return null;
+  return url2.startsWith(`${REPO_URL}/`) ? url2 : null;
+}
+function toPayload(state, checkedNow) {
+  const hasUpdate = state.latestVersion !== null && compareVersions(state.latestVersion, CURRENT_VERSION) > 0;
+  return {
+    currentVersion: CURRENT_VERSION,
+    autoCheckEnabled: state.autoCheckEnabled,
+    lastCheckedAt: state.lastCheckedAt,
+    lastCheckTrigger: state.lastCheckTrigger,
+    latestVersion: state.latestVersion,
+    releaseName: state.releaseName,
+    publishedAt: state.publishedAt,
+    releaseUrl: state.releaseUrl ?? RELEASES_PAGE_URL,
+    hasUpdate,
+    lastError: state.lastError,
+    checkedNow
+  };
+}
+function describeHttpError(status, headers) {
+  if (status === 404) return "\u4ED3\u5E93\u6682\u65E0\u6B63\u5F0F\u53D1\u5E03\u7248\u672C (HTTP 404)";
+  if (status === 403 || status === 429) {
+    const remaining = headers.get("x-ratelimit-remaining");
+    const reset = Number(headers.get("x-ratelimit-reset"));
+    if (remaining === "0" && Number.isFinite(reset) && reset > 0) {
+      const at = new Date(reset * 1e3).toLocaleTimeString("zh-CN", { hour12: false });
+      return `GitHub \u63A5\u53E3\u8BF7\u6C42\u6B21\u6570\u5DF2\u8FBE\u4E0A\u9650\uFF0C\u8BF7\u5728 ${at} \u4E4B\u540E\u91CD\u8BD5 (HTTP ${status})`;
+    }
+    return `GitHub \u63A5\u53E3\u62D2\u7EDD\u8BBF\u95EE\uFF0C\u53EF\u80FD\u89E6\u53D1\u4E86\u9891\u7387\u9650\u5236 (HTTP ${status})`;
+  }
+  return `GitHub \u63A5\u53E3\u8FD4\u56DE\u5F02\u5E38 (HTTP ${status})`;
+}
+async function fetchLatestRelease() {
+  if (typeof fetch !== "function") {
+    throw new Error("\u5F53\u524D Node.js \u7248\u672C\u4E0D\u652F\u6301 fetch\uFF0C\u65E0\u6CD5\u68C0\u67E5\u66F4\u65B0\uFF08\u9700\u8981 Node 18+\uFF09");
+  }
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), REQUEST_TIMEOUT_MS);
+  try {
+    const res = await fetch(getApiUrl(), {
+      method: "GET",
+      headers: {
+        Accept: "application/vnd.github+json",
+        "X-GitHub-Api-Version": "2022-11-28",
+        "User-Agent": `antigravity-token-monitor/${CURRENT_VERSION}`
+      },
+      signal: controller.signal
+    });
+    if (!res.ok) {
+      throw new Error(describeHttpError(res.status, res.headers));
+    }
+    const body = await res.json();
+    const tag = typeof body.tag_name === "string" ? body.tag_name : "";
+    if (!parseVersion(tag)) {
+      throw new Error(`\u65E0\u6CD5\u8BC6\u522B\u7684\u53D1\u5E03\u7248\u672C\u53F7\uFF1A${tag || "(\u7A7A)"}`);
+    }
+    return {
+      version: tag.trim().replace(/^v/i, ""),
+      releaseName: typeof body.name === "string" && body.name.trim() ? body.name.trim() : null,
+      publishedAt: typeof body.published_at === "string" ? body.published_at : null,
+      releaseUrl: sanitizeReleaseUrl(body.html_url)
+    };
+  } catch (err) {
+    if (err instanceof Error && err.name === "AbortError") {
+      throw new Error(`\u8FDE\u63A5 GitHub \u8D85\u65F6\uFF08${REQUEST_TIMEOUT_MS / 1e3} \u79D2\uFF09\uFF0C\u8BF7\u68C0\u67E5\u7F51\u7EDC\u6216\u4EE3\u7406\u8BBE\u7F6E`);
+    }
+    if (err instanceof Error && /fetch failed|ENOTFOUND|ECONNREFUSED|ECONNRESET|ETIMEDOUT/i.test(`${err.message} ${String(err.cause ?? "")}`)) {
+      throw new Error("\u65E0\u6CD5\u8FDE\u63A5 GitHub\uFF0C\u8BF7\u68C0\u67E5\u7F51\u7EDC\u3001\u4EE3\u7406\u6216\u9632\u706B\u5899\u8BBE\u7F6E");
+    }
+    throw err;
+  } finally {
+    clearTimeout(timer);
+  }
+}
+var inFlight = null;
+function checkForUpdates(dataDir, trigger) {
+  if (inFlight) return inFlight;
+  inFlight = (async () => {
+    const nowIso = (/* @__PURE__ */ new Date()).toISOString();
+    try {
+      const info = await fetchLatestRelease();
+      const next = {
+        ...loadUpdateState(dataDir),
+        lastCheckedAt: nowIso,
+        lastCheckTrigger: trigger,
+        latestVersion: info.version,
+        releaseName: info.releaseName,
+        publishedAt: info.publishedAt,
+        releaseUrl: info.releaseUrl,
+        lastError: null
+      };
+      saveUpdateState(dataDir, next);
+      return toPayload(next, true);
+    } catch (err) {
+      const message = err instanceof Error ? err.message : String(err);
+      console.error(`[token-monitor] Update check (${trigger}) failed: ${message}`);
+      const next = {
+        ...loadUpdateState(dataDir),
+        lastCheckedAt: nowIso,
+        lastCheckTrigger: trigger,
+        lastError: message
+      };
+      try {
+        saveUpdateState(dataDir, next);
+      } catch (saveErr) {
+        console.error("[token-monitor] Failed to save update state:", saveErr);
+      }
+      return toPayload(next, true);
+    }
+  })().finally(() => {
+    inFlight = null;
+  });
+  return inFlight;
+}
+function isAutoCheckDue(state) {
+  if (!state.autoCheckEnabled) return false;
+  if (!state.lastCheckedAt) return true;
+  const last = Date.parse(state.lastCheckedAt);
+  if (!Number.isFinite(last)) return true;
+  return Date.now() - last >= AUTO_CHECK_INTERVAL_MS;
+}
+async function getUpdateStatus(dataDir) {
+  const state = loadUpdateState(dataDir);
+  if (isAutoCheckDue(state)) {
+    return checkForUpdates(dataDir, "auto");
+  }
+  return toPayload(state, false);
+}
+async function runAutoCheckIfDue(dataDir) {
+  try {
+    if (isAutoCheckDue(loadUpdateState(dataDir))) {
+      await checkForUpdates(dataDir, "auto");
+    }
+  } catch (err) {
+    console.error("[token-monitor] Auto update check warning:", err);
+  }
+}
+function setAutoCheckEnabled(dataDir, enabled) {
+  const next = { ...loadUpdateState(dataDir), autoCheckEnabled: enabled };
+  saveUpdateState(dataDir, next);
+  return toPayload(next, false);
+}
+
 // src/server/index.ts
 var APP_RESOURCE_URI = "ui://token-monitor/dashboard.html";
 function parseCliArgs(argv) {
-  let dataDir = import_node_path5.default.join(
+  let dataDir = import_node_path6.default.join(
     import_node_os2.default.homedir(),
     ".gemini",
     "antigravity",
@@ -38218,14 +38432,14 @@ function getAppHtmlPath() {
   if (process.env.TOKEN_MONITOR_APP_HTML) {
     return process.env.TOKEN_MONITOR_APP_HTML;
   }
-  return import_node_path5.default.join(__dirname, "app.html");
+  return import_node_path6.default.join(__dirname, "app.html");
 }
 function loadAppHtml() {
   const htmlPath = getAppHtmlPath();
-  if (!import_node_fs5.default.existsSync(htmlPath)) {
+  if (!import_node_fs6.default.existsSync(htmlPath)) {
     throw new Error(`UI bundle not found at ${htmlPath}`);
   }
-  return import_node_fs5.default.readFileSync(htmlPath, "utf8");
+  return import_node_fs6.default.readFileSync(htmlPath, "utf8");
 }
 function formatSummaryText(payload) {
   const { dashboard } = payload;
@@ -38278,6 +38492,9 @@ var DeleteArchivedSchema = external_exports.object({
   conversationKeys: external_exports.array(external_exports.string().min(1)).optional(),
   clearAllDeleted: external_exports.boolean().optional()
 });
+var SetAutoCheckSchema = external_exports.object({
+  enabled: external_exports.boolean().describe("Enable daily automatic update check (GitHub Releases only)")
+});
 var PerformanceQuerySchema = UsageQuerySchema.extend({
   sortBy: external_exports.enum(["time", "ttft", "total", "speed", "output"]).optional(),
   sortDir: external_exports.enum(["asc", "desc"]).optional(),
@@ -38288,7 +38505,7 @@ async function main() {
   const server = new McpServer(
     {
       name: "agy-token-monitor",
-      version: "1.2.0"
+      version: CURRENT_VERSION
     },
     {
       capabilities: {
@@ -38509,6 +38726,66 @@ async function main() {
       };
     }
   );
+  server.registerTool(
+    "get_update_status",
+    {
+      title: "Get Update Status",
+      description: "App-only tool to read cached plugin update status. Only contacts GitHub Releases when the user enabled daily auto-check and 24h have passed.",
+      inputSchema: external_exports.object({}),
+      _meta: {
+        ui: {
+          visibility: ["app"]
+        }
+      }
+    },
+    async () => {
+      const status = await getUpdateStatus(dataDir);
+      return {
+        content: [{ type: "text", text: "ok" }],
+        structuredContent: status
+      };
+    }
+  );
+  server.registerTool(
+    "check_for_updates",
+    {
+      title: "Check For Updates",
+      description: "App-only tool triggered by the manual 'check for updates' button; queries the public GitHub Releases API once and only reports the latest version.",
+      inputSchema: external_exports.object({}),
+      _meta: {
+        ui: {
+          visibility: ["app"]
+        }
+      }
+    },
+    async () => {
+      const status = await checkForUpdates(dataDir, "manual");
+      return {
+        content: [{ type: "text", text: "ok" }],
+        structuredContent: status
+      };
+    }
+  );
+  server.registerTool(
+    "set_update_auto_check",
+    {
+      title: "Set Update Auto Check",
+      description: "App-only tool to enable or disable the daily automatic update check (default off).",
+      inputSchema: SetAutoCheckSchema,
+      _meta: {
+        ui: {
+          visibility: ["app"]
+        }
+      }
+    },
+    async ({ enabled }) => {
+      const status = setAutoCheckEnabled(dataDir, enabled);
+      return {
+        content: [{ type: "text", text: "ok" }],
+        structuredContent: status
+      };
+    }
+  );
   const transport = new StdioServerTransport();
   await server.connect(transport);
   console.error(
@@ -38533,6 +38810,16 @@ async function main() {
     process.stdin.once("end", stopTimers);
     process.stdin.once("close", stopTimers);
   }
+  const updateInitialTimer = setTimeout(() => void runAutoCheckIfDue(dataDir), 5e3);
+  updateInitialTimer.unref();
+  const updateIntervalTimer = setInterval(() => void runAutoCheckIfDue(dataDir), 60 * 60 * 1e3);
+  updateIntervalTimer.unref();
+  const stopUpdateTimers = () => {
+    clearTimeout(updateInitialTimer);
+    clearInterval(updateIntervalTimer);
+  };
+  process.stdin.once("end", stopUpdateTimers);
+  process.stdin.once("close", stopUpdateTimers);
 }
 main().catch((err) => {
   console.error("[token-monitor] Fatal error:", err);

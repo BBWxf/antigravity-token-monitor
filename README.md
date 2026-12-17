@@ -4,7 +4,7 @@
 
 ## 功能特性
 
-- **零封号风险**：只读扫描本地 `~/.gemini/antigravity` 与 `~/.gemini/antigravity-cli` 日志及本地摘要数据库，不发起任何外部请求、不读取账号鉴权、不拦截网络。
+- **零封号风险**：只读扫描本地 `~/.gemini/antigravity` 与 `~/.gemini/antigravity-cli` 日志及本地摘要数据库，不读取账号鉴权、不拦截网络；默认不发起任何外部请求（仅在你手动点击「检查更新」或主动开启每日自动检查后，请求 GitHub Releases 公开接口获取版本号）。
 - **App + CLI 双端汇总**：统一统计桌面端 App 与命令行 CLI 的会话用量，支持在面板顶部一键切换 `全部` / `App` / `CLI`。
 - **细化 Token 指标**：
   - **总 Token 消耗**
@@ -18,6 +18,7 @@
 - **会话明细与导出**：支持按会话标题/模型搜索、按时间/费用/Token 排序及导出 CSV。
 - **请求性能监控**：统计每次 API 请求的首字延时（TTFT）、总延时与输出速度（tok/s），提供平均 / P50 / P90 汇总、按模型对比及单条请求明细排序与 CSV 导出。
 - **原生外观集成**：直接集成到 Antigravity 左侧导航栏与右侧辅助栏，自动适配浅色 / 深色主题，面板内所有交互均不消耗任何大模型 Token。
+- **检查更新（可选联网）**：面板右上角「⇪ 检查更新」按钮可手动检查新版本；「每天自动检查一次」默认关闭。只提示新版本，不自动下载或替换文件。
 
 ---
 
@@ -45,7 +46,7 @@ git clone https://github.com/BBWxf/antigravity-token-monitor.git ~/.gemini/confi
 
 ### 方式二：无 Git 安装（下载 Release 压缩包）
 
-1. 前往 [Releases](https://github.com/BBWxf/antigravity-token-monitor/releases) 下载最新版本的 `token-monitor-v1.2.0.zip` 并解压。
+1. 前往 [Releases](https://github.com/BBWxf/antigravity-token-monitor/releases) 下载最新版本的 `token-monitor-v1.3.0.zip` 并解压。
 2. **Windows 用户**：直接双击解压目录中的 `install.bat` 即可自动完成安装。
 3. **macOS / Linux 用户**：将解压后的 `token-monitor` 文件夹复制到 `~/.gemini/config/plugins/token-monitor`。
 
@@ -81,6 +82,16 @@ git clone https://github.com/BBWxf/antigravity-token-monitor.git ~/.gemini/confi
 
 ---
 
+## 检查更新说明
+
+- **手动检查**：点击面板右上角「⇪ 检查更新」，立即请求一次 `https://api.github.com/repos/BBWxf/antigravity-token-monitor/releases/latest`，弹窗显示当前版本、最新版本与上次检查时间。
+- **自动检查（默认关闭）**：在弹窗中勾选「每天自动检查一次」后，距上次检查超过 24 小时才会再次请求；发现新版本时在面板顶部提示。
+- **隐私与安全**：请求由本地 MCP 服务端发起，不携带任何账号凭据、不上传任何本地数据；发布页链接只允许打开本仓库的 GitHub 地址。开关与检查结果保存在 `${PLUGIN_DATA}/update-check.json`。
+- **网络受限时**：公司内网或代理无法访问 GitHub 时，只会在弹窗中显示失败原因，不影响其他统计功能。
+- **如何升级**：Git 安装用户在插件目录执行 `git pull`；ZIP 安装用户下载新版压缩包覆盖安装。完成后刷新 MCP Servers 或重启 Antigravity。
+
+---
+
 ## 本地开发与构建
 
 ```bash
@@ -88,7 +99,7 @@ npm install
 npm run build         # 构建单文件 UI (dist/app.html) 与服务端 (dist/server.cjs)
 npm run verify        # 使用内置测试数据运行端到端 MCP 协议校验
 npm run deploy        # 安装到本机 ~/.gemini/config/plugins/token-monitor
-npm run pack:release  # 生成 release/token-monitor-v1.2.0.zip 发布包
+npm run pack:release  # 生成 release/token-monitor-v1.3.0.zip 发布包
 ```
 
 ## License

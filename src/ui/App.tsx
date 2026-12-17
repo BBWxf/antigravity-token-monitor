@@ -24,6 +24,7 @@ import { TrendChart } from "./components/TrendChart";
 import { BillingPanel } from "./components/BillingPanel";
 import { SessionsPanel } from "./components/SessionsPanel";
 import { PerformancePanel } from "./components/PerformancePanel";
+import { UpdateBanner, UpdateButton, useUpdateChecker } from "./components/UpdatePanel";
 
 type TabId = "overview" | "billing" | "sessions" | "performance";
 type DatePreset = "today" | "7d" | "30d" | "month" | "all" | "custom";
@@ -37,7 +38,10 @@ export const App: React.FC = () => {
     loadingFromHost,
     error: hostError,
     callTool,
+    openLink,
   } = useMcpApp();
+
+  const updateChecker = useUpdateChecker(connected, callTool);
 
   const [tab, setTab] = useState<TabId>("overview");
   const [dashboard, setDashboard] = useState<DashboardPayload | null>(null);
@@ -293,7 +297,7 @@ export const App: React.FC = () => {
           <h1 className="tm-title">Antigravity Token Monitor</h1>
           <span
             className="tm-badge-safe"
-            title="仅只读本地日志与数据库，后台增量归档至插件数据目录，删对话不丢记录、零封号风险"
+            title="仅只读本地日志与数据库，后台增量归档至插件数据目录，删对话不丢记录；除用户主动检查更新外不发起任何网络请求"
           >
             ● 本地只读 · 自动归档
           </span>
@@ -330,8 +334,17 @@ export const App: React.FC = () => {
           >
             {busy ? "刷新中..." : "↻ 刷新"}
           </button>
+
+          <UpdateButton
+            checker={updateChecker}
+            connected={connected}
+            timeZone={hostTimeZone}
+            openLink={openLink}
+          />
         </div>
       </header>
+
+      <UpdateBanner checker={updateChecker} openLink={openLink} />
 
       <section className="tm-filter-bar">
         <div className="tm-filter-row">

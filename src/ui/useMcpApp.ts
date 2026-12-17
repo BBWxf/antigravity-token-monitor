@@ -160,8 +160,20 @@ export function useMcpApp() {
     [],
   );
 
+  const openLink = useCallback(async (url: string): Promise<boolean> => {
+    const app = appRef.current;
+    if (!app) return false;
+    try {
+      const res = await app.openLink({ url });
+      return !res?.isError;
+    } catch {
+      return false;
+    }
+  }, []);
+
   return {
     ...state,
     callTool,
+    openLink,
   };
 }
