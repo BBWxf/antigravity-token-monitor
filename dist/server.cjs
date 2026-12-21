@@ -36682,7 +36682,7 @@ var DEFAULT_MODEL_PRICES = [
     outputPer1M: 20,
     cacheReadPer1M: 0.2,
     cacheWritePer1M: 4,
-    notes: "Google implicit caching has no write surcharge; output includes thinking tokens."
+    notes: "Deprecated in Gemini API (routes to Gemini 4 Carbon at Carbon rates); output includes thinking tokens."
   },
   {
     key: "gemini-4-neon",
@@ -36692,6 +36692,16 @@ var DEFAULT_MODEL_PRICES = [
     outputPer1M: 15,
     cacheReadPer1M: 0.15,
     cacheWritePer1M: 3,
+    notes: "Google implicit caching has no write surcharge; output includes thinking tokens."
+  },
+  {
+    key: "gemini-helium",
+    displayName: "Gemini Helium",
+    provider: "Google",
+    inputPer1M: 1.5,
+    outputPer1M: 7.5,
+    cacheReadPer1M: 0.075,
+    cacheWritePer1M: 1.5,
     notes: "Google implicit caching has no write surcharge; output includes thinking tokens."
   },
   {
@@ -36815,7 +36825,10 @@ var DEFAULT_MODEL_PRICES = [
 var DEFAULT_PRICE_MAP = new Map(
   DEFAULT_MODEL_PRICES.map((p) => [p.key, p])
 );
-var SUFFIX_RE = /-(xhigh|high|medium|low|minimal|thinking|tiered|preview)$/i;
+var SUFFIX_RE = /-(xhigh|high|medium|low|minimal|max|thinking|tiered|preview)$/i;
+var MODEL_KEY_ALIASES = {
+  "gemini-4-helium": "gemini-helium"
+};
 function normalizeModelKey(rawModel) {
   let normalized = (rawModel || "").trim().toLowerCase();
   if (!normalized) return "unknown";
@@ -36840,6 +36853,16 @@ function resolveModelPrice(rawModel, overrides) {
   }
   if (DEFAULT_PRICE_MAP.has(normalized)) {
     return DEFAULT_PRICE_MAP.get(normalized);
+  }
+  for (const [aliasKey, targetKey] of Object.entries(MODEL_KEY_ALIASES)) {
+    if (normalized === aliasKey || normalized.startsWith(`${aliasKey}-`)) {
+      if (overrides[targetKey]) {
+        return overrides[targetKey];
+      }
+      if (DEFAULT_PRICE_MAP.has(targetKey)) {
+        return DEFAULT_PRICE_MAP.get(targetKey);
+      }
+    }
   }
   const overrideKeys = Object.keys(overrides).sort((a, b) => b.length - a.length);
   for (const key of overrideKeys) {
@@ -38189,7 +38212,7 @@ function aggregatePerformance(geminiDir, dataDir, params = {}) {
 // src/server/updater.ts
 var import_node_fs5 = __toESM(require("node:fs"), 1);
 var import_node_path5 = __toESM(require("node:path"), 1);
-var CURRENT_VERSION = "1.3.0" ? "1.3.0" : "0.0.0";
+var CURRENT_VERSION = "1.3.1" ? "1.3.1" : "0.0.0";
 var REPO_URL = "https://github.com/BBWxf/antigravity-token-monitor";
 var RELEASES_PAGE_URL = `${REPO_URL}/releases`;
 var DEFAULT_API_URL = "https://api.github.com/repos/BBWxf/antigravity-token-monitor/releases/latest";

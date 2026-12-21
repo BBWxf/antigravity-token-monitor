@@ -47,7 +47,7 @@ export const DEFAULT_MODEL_PRICES: ModelPrice[] = [
     outputPer1M: 20.0,
     cacheReadPer1M: 0.2,
     cacheWritePer1M: 4.0,
-    notes: "Google implicit caching has no write surcharge; output includes thinking tokens.",
+    notes: "Deprecated in Gemini API (routes to Gemini 4 Carbon at Carbon rates); output includes thinking tokens.",
   },
   {
     key: "gemini-4-neon",
@@ -57,6 +57,16 @@ export const DEFAULT_MODEL_PRICES: ModelPrice[] = [
     outputPer1M: 15.0,
     cacheReadPer1M: 0.15,
     cacheWritePer1M: 3.0,
+    notes: "Google implicit caching has no write surcharge; output includes thinking tokens.",
+  },
+  {
+    key: "gemini-helium",
+    displayName: "Gemini Helium",
+    provider: "Google",
+    inputPer1M: 1.5,
+    outputPer1M: 7.5,
+    cacheReadPer1M: 0.075,
+    cacheWritePer1M: 1.5,
     notes: "Google implicit caching has no write surcharge; output includes thinking tokens.",
   },
   {
@@ -182,7 +192,11 @@ const DEFAULT_PRICE_MAP = new Map<string, ModelPrice>(
   DEFAULT_MODEL_PRICES.map((p) => [p.key, p]),
 );
 
-const SUFFIX_RE = /-(xhigh|high|medium|low|minimal|thinking|tiered|preview)$/i;
+const SUFFIX_RE = /-(xhigh|high|medium|low|minimal|max|thinking|tiered|preview)$/i;
+
+const MODEL_KEY_ALIASES: Record<string, string> = {
+  "gemini-4-helium": "gemini-helium",
+};
 
 export function normalizeModelKey(rawModel: string): string {
   let normalized = (rawModel || "").trim().toLowerCase();
@@ -213,6 +227,17 @@ export function resolveModelPrice(
   }
   if (DEFAULT_PRICE_MAP.has(normalized)) {
     return DEFAULT_PRICE_MAP.get(normalized)!;
+  }
+
+  for (const [aliasKey, targetKey] of Object.entries(MODEL_KEY_ALIASES)) {
+    if (normalized === aliasKey || normalized.startsWith(`${aliasKey}-`)) {
+      if (overrides[targetKey]) {
+        return overrides[targetKey];
+      }
+      if (DEFAULT_PRICE_MAP.has(targetKey)) {
+        return DEFAULT_PRICE_MAP.get(targetKey)!;
+      }
+    }
   }
 
   // Longest prefix match in overrides first, then defaults

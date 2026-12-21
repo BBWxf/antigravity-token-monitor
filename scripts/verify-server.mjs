@@ -209,6 +209,38 @@ function createSyntheticFixtures(geminiDir) {
       },
     ],
   );
+
+  // 4) App Gemini Helium conversation (released Dec 2026)
+  writeJsonl(
+    path.join(
+      geminiDir,
+      "antigravity",
+      "brain",
+      "conv-helium-1",
+      ".system_generated",
+      "logs",
+      "transcript.jsonl",
+    ),
+    [
+      {
+        step_index: 0,
+        source: "USER",
+        type: "USER_INPUT",
+        created_at: "2026-12-20T05:00:00Z",
+        content: "Verify Gemini Helium billing",
+      },
+      {
+        step_index: 1,
+        source: "MODEL",
+        type: "PLANNER_RESPONSE",
+        created_at: "2026-12-20T05:00:05Z",
+        model: "gemini-helium-xhigh",
+        input_tokens: 10000,
+        cache_read_tokens: 20000,
+        output_tokens: 1000,
+      },
+    ],
+  );
 }
 
 function encodeVarint(val) {
@@ -475,17 +507,30 @@ async function main() {
         `PASS 3 (live): ${initialDash.totals.requests} calls, ${initialDash.totals.totalTokens} tokens, $${initialDash.totals.totalCostUsd.toFixed(2)}`,
       );
     } else {
-      assert.equal(initialDash.totals.requests, 6, "Expected 6 synthetic requests");
-      assert.equal(initialDash.totals.conversations, 3, "Expected 3 conversations");
-      assert.equal(initialDash.totals.appConversations, 2);
+      assert.equal(initialDash.totals.requests, 7, "Expected 7 synthetic requests");
+      assert.equal(initialDash.totals.conversations, 4, "Expected 4 conversations");
+      assert.equal(initialDash.totals.appConversations, 3);
       assert.equal(initialDash.totals.cliConversations, 1);
-      assert.equal(initialDash.totals.inputTokens, 26500);
-      assert.equal(initialDash.totals.cacheReadTokens, 32000);
-      assert.equal(initialDash.totals.outputTokens, 2900);
-      assert.equal(initialDash.totals.totalTokens, 61400);
-      assert.equal(initialDash.totals.unpricedModels.length, 0, "CHECKPOINT must inherit gemini-4-neon-high");
+      assert.equal(initialDash.totals.inputTokens, 36500);
+      assert.equal(initialDash.totals.cacheReadTokens, 52000);
+      assert.equal(initialDash.totals.outputTokens, 3900);
+      assert.equal(initialDash.totals.totalTokens, 92400);
+      assert.equal(
+        initialDash.totals.unpricedModels.length,
+        0,
+        "CHECKPOINT must inherit gemini-4-neon-high and gemini-helium-xhigh must be priced",
+      );
+      const heliumModel = initialDash.byModel.find((m) => m.model === "gemini-helium-xhigh");
+      assert.ok(heliumModel, "gemini-helium-xhigh must appear in byModel");
+      assert.equal(heliumModel.pricingKey, "gemini-helium");
+      assert.equal(heliumModel.provider, "Google");
+      assert.equal(heliumModel.isPriced, true);
+      assert.ok(
+        Math.abs(heliumModel.totalCostUsd - 0.024) < 1e-6,
+        `Expected gemini-helium-xhigh cost $0.024, got ${heliumModel.totalCostUsd}`,
+      );
       console.log(
-        `PASS 3 (synthetic): exact totals verified (6 calls, 61400 tokens, $${initialDash.totals.totalCostUsd.toFixed(4)})`,
+        `PASS 3 (synthetic): exact totals verified (7 calls, 92400 tokens, $${initialDash.totals.totalCostUsd.toFixed(4)})`,
       );
     }
 
@@ -512,6 +557,13 @@ async function main() {
       const pricingKeys = new Set(
         pricingCall.structuredContent.models.map((m) => m.key),
       );
+      assert.ok(pricingKeys.has("gemini-helium"), "Must include gemini-helium");
+      const heliumPrice = pricingCall.structuredContent.models.find(
+        (m) => m.key === "gemini-helium",
+      );
+      assert.equal(heliumPrice.inputPer1M, 1.5);
+      assert.equal(heliumPrice.outputPer1M, 7.5);
+      assert.equal(heliumPrice.cacheReadPer1M, 0.075);
       assert.ok(pricingKeys.has("claude-sonnet-5-5"), "Must include claude-sonnet-5-5");
       assert.ok(pricingKeys.has("claude-opus-5-5"), "Must include claude-opus-5-5");
       for (const legacy of [
@@ -560,7 +612,7 @@ async function main() {
     if (!isLive) {
       // Claude step 1 input=8000, cache_read=1000 -> step 2 cache_read=7000 => delta=6000
       assert.equal(estDash.totals.cacheWriteTokens, 6000);
-      assert.equal(estDash.totals.billableInputTokens, 20500);
+      assert.equal(estDash.totals.billableInputTokens, 30500);
     }
     assert.ok(
       estDash.totals.totalCostUsd >= initialDash.totals.totalCostUsd,
@@ -656,7 +708,7 @@ async function main() {
       } else {
         assert.equal(perf.timingAvailable, true);
         assert.equal(perf.summary.timedRequests, 4);
-        assert.equal(perf.summary.untimedRequests, 2);
+        assert.equal(perf.summary.untimedRequests, 3);
         assert.equal(perf.summary.ttftMs.avg, 1875);
         assert.equal(perf.summary.ttftMs.p50, 1500);
         assert.equal(perf.summary.ttftMs.p90, 3000);
@@ -707,7 +759,7 @@ async function main() {
         assert.equal(octPerf.summary.timedRequests, 3);
         assert.equal(octPerf.summary.untimedRequests, 2);
         console.log(
-          `PASS 6 (synthetic): timing metrics verified (timed=4, untimed=2, ttftAvg=1875ms, speedAvg=${perf.summary.tokensPerSec.avg.toFixed(2)} tok/s)`,
+          `PASS 6 (synthetic): timing metrics verified (timed=4, untimed=3, ttftAvg=1875ms, speedAvg=${perf.summary.tokensPerSec.avg.toFixed(2)} tok/s)`,
         );
       }
     }
@@ -742,8 +794,8 @@ async function main() {
           arguments: {},
         })
       ).structuredContent;
-      assert.equal(afterDelete.totals.requests, 6, "Deleted conversation calls must be preserved");
-      assert.equal(afterDelete.totals.totalTokens, 61400, "Deleted conversation tokens must be preserved");
+      assert.equal(afterDelete.totals.requests, 7, "Deleted conversation calls must be preserved");
+      assert.equal(afterDelete.totals.totalTokens, 92400, "Deleted conversation tokens must be preserved");
       assert.equal(afterDelete.totals.archivedConversations, 1);
       assert.equal(afterDelete.archiveInfo.deletedArchivedConversations, 1);
       const archivedConv = afterDelete.conversations.find((c) => c.id === "conv-claude-1");
@@ -781,8 +833,8 @@ async function main() {
           arguments: { includeArchived: false },
         })
       ).structuredContent;
-      assert.equal(activeOnly.totals.requests, 4);
-      assert.equal(activeOnly.totals.conversations, 2);
+      assert.equal(activeOnly.totals.requests, 5);
+      assert.equal(activeOnly.totals.conversations, 3);
       assert.equal(activeOnly.totals.archivedConversations, 0);
       assert.equal(activeOnly.archiveInfo.deletedArchivedConversations, 1);
 
@@ -805,8 +857,8 @@ async function main() {
             arguments: {},
           })
         ).structuredContent.dashboard;
-        assert.equal(restartedDash.totals.requests, 6);
-        assert.equal(restartedDash.totals.totalTokens, 61400);
+        assert.equal(restartedDash.totals.requests, 7);
+        assert.equal(restartedDash.totals.totalTokens, 92400);
         assert.equal(restartedDash.totals.archivedConversations, 1);
 
         // Permanently purge the deleted conversation from archive
@@ -825,7 +877,7 @@ async function main() {
             arguments: {},
           })
         ).structuredContent;
-        assert.equal(afterPurge.totals.requests, 4);
+        assert.equal(afterPurge.totals.requests, 5);
         assert.equal(afterPurge.archiveInfo.deletedArchivedConversations, 0);
       } finally {
         await client2.close();

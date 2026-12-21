@@ -74,7 +74,9 @@ npm.cmd run pack:release
 
 ## 发布新版本流程
 
-1. 修改代码并更新 `package.json` 与 `plugin.json` 版本号。
+> **直接发布约定**：每次完成一个版本的修改并通过全部校验后，直接走完下方全流程并推送到 `main`、发布 GitHub 正式版 Release，无需在提交或推送前再次询问用户确认。
+
+1. 修改代码并更新 `package.json`、`plugin.json` 与 `README.md` 中的版本号。
 2. 执行 `.\node_modules\.bin\tsc.cmd --noEmit`、`npm.cmd run build`、`npm.cmd run verify`、`node --no-warnings scripts/verify-server.mjs --live`。
-3. 执行 `npm.cmd run deploy` 并通过 Antigravity LS `RefreshMcpServers` RPC 刷新 MCP 服务校验。
-4. 执行 `npm.cmd run pack:release`，将变更（含 `dist/server.cjs` 与 `dist/app.html`）提交并推送到 `main`，然后使用 `gh release create vX.Y.Z` 上传发布压缩包（必须发布为正式版而非 draft/prerelease，`releases/latest` 才能检测到）。
+3. 执行 `npm.cmd run deploy` 部署到本机插件目录。
+4. 执行 `npm.cmd run pack:release`，将变更（含 `dist/server.cjs` 与 `dist/app.html`）直接提交并推送到 `main`，然后使用 `gh release create vX.Y.Z` 上传发布压缩包（必须发布为正式版而非 draft/prerelease，`releases/latest` 才能检测到）。
